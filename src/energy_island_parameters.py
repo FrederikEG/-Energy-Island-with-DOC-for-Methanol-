@@ -1,9 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Wed Mar 18 09:36:10 2026
-
-@author: FEGU
-"""
 
 # -*- coding: utf-8 -*-
 """
@@ -40,29 +34,7 @@ RESOLUTION = 1
 
 "VESTAS V172 at north sea energy island hub 150 m"
 "The time zone just be location is UTC so therefore both the local and UTC time are the same"
-# The series is made for an 1 kW installatin so the electricity column is equal to CF_wind
-# Skip the first 3 rows with metadata
 
-
-#NS_wind_2019 = pd.read_csv(r"C:\Users\FEGU\OneDrive - COWI\Documents\data_mix\ninja_wind_56.3732_6.6566_corrected_north_sea_2019.csv", comment="#")
-#NS_wind_2021 = pd.read_csv(r"C:\Users\FEGU\OneDrive - COWI\Documents\data_mix\ninja_wind_56.3732_6.6566_corrected_2021.csv", comment="#")
-#NS_CF_wind_2021 = NS_wind_2021.set_index('time')[['electricity']].copy()
-#NS_CF_wind_2021.rename(columns={'electricity': 'CF'}, inplace=True)
-#NS_CF_wind_2021.index = pd.to_datetime(NS_CF_wind_2021.index)
-
-
-
-#NS_CF_wind_2019 = NS_wind_2019.set_index('time')[['electricity']].copy()
-#NS_CF_wind_2019.rename(columns={'electricity': 'CF'}, inplace=True)
-#NS_CF_wind_2019.index = pd.to_datetime(NS_CF_wind_2019.index)
-
-#CF_wind = NS_CF_wind_2019['CF']
-#network_snaps = NS_CF_wind_2019.index
-
-
-#CF_wind = NS_CF_wind_2021['CF']
-#network_snaps = NS_CF_wind_2021.index
-#SF = 1 # scaling factor is default 1
 
 
 ''' Load wind from the data folder '''
