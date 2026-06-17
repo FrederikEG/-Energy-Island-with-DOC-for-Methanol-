@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+
+# Project-specific
+data/
+outputs/
+
+# Environment/version files
+.python-version
+
+# Dependency locks (optional, depending on workflow)
+uv.lock
+
+# OS files
+.DS_Store
+Thumbs.db
