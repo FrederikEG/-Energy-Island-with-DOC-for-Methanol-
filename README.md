@@ -130,13 +130,28 @@ This work contributes by:
 
 ---
 
-## 📂 Repository Structure (example)
+## 📂 Repository Structure
 
 ```bash
 .
-├── data/               # Input datasets (wind, techno-economic parameters)
-├── model/              # Optimization model (e.g., PyPSA or custom)
-├── results/            # Output data and plots
-├── notebooks/          # Analysis notebooks
-├── figures/            # Figures used in paper
-└── README.md
+Energy-Island-with-DOC-for-Methanol/
+│
+├── src/
+│   ├── download_wind_data.py
+│   ├── energy_island_functions.py
+│   ├── energy_island_load_networks.py
+│   ├── energy_island_parameters.py
+│   ├── energy_island_save_results_for_overleaf.py
+│   └── load_custom_cost.py
+│
+├── main.py
+│
+├── pyproject.toml
+├── requirements.txt
+│
+├── README.md
+├── LICENSE
+├── .gitignore
+│
+├── data/        # (generated at runtime)
+└── outputs/     # (generated at runtime)
