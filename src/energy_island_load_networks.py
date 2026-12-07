@@ -38,6 +38,8 @@ import matplotlib.ticker as mtick
 from energy_island_functions import *
 #from energy_island_functions_03_26 import duration_curve_plot_comp
 
+from energy_island_save_results_for_overleaf import df_to_datax
+
 import energy_island_parameters as p # Allows easy import of data and parameters
 import pypsatopo # Topolygy representation of the PyPSA network 
 
@@ -65,14 +67,25 @@ fsize = (12, 8)
 '''   ---   File to load from   ---   '''
 base_dir = Path.cwd()
 
+#file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_colocation_mpl_50_r_02_r_2_sens_E_DOC_EC_1.nc"
 file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_mpl_50_r_02_r_2_sens_E_DOC_EC_1.nc"
+
+#file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_together_mpl_50_r_02_r_2_sens_cost_DOC_vacuum_0.2.nc"
+
+
 
 #file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_no_mpl_mpl_0_r_02_r_2_sens_E_DOC_EC_1.nc"
 #file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_mpl_50_r_02_r_2_sens_capacity_CO2_stored_1.nc"
 
 #file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_mpl_50_r_02_r_2_sens_capacity_battery_0.8.nc"
 
+#file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_mpl_50_r_02_r_2_sens_cost_DOC_vacuum_1.2.nc"
 
+#file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_mpl_50_r_02_r_2_sens_cost_DOC_vacuum_0.8.nc"
+
+#file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_together_mpl_50_r_02_r_2_sens_cost_DOC_vacuum_0.2.nc"
+
+#file_path_base = base_dir / "outputs" / "sensitivity_analysis" / "DNK_mpl_50_r_02_r_2_sens_capacity_battery_0.8.nc"
 
 
 
@@ -88,6 +101,9 @@ browser_operation=False
 
 #Loads a network solved for CF_wind=1 at all times. USed to compare the influence of the energy coming form renewable sources.
 file_path_perfect = base_dir / "outputs" / "sensitivity_analysis" / "Perfect_mpl_50_r_02_r_2_sens_E_DOC_EC_1.nc"
+
+
+file_path_perfect_draft = base_dir / "outputs" / "sensitivity_analysis" / "Perfect_draft_mpl_50_r_02_r_2_sens_E_DOC_EC_1.nc"
 
 print(file_path_perfect.resolve())
 
@@ -128,6 +144,8 @@ n = pypsa.Network(file_path_base)
 
 n_perfect = pypsa.Network(file_path_perfect)
 
+n_perfect_draft = pypsa.Network(file_path_perfect_draft) 
+
 
 #Process the optimized results to right format
 results = post_proc(n)
@@ -147,25 +165,6 @@ energy_cost_CO2_abatement = n.generators_t.p['offshorewind'].sum() / results['pr
 
 
 CO2_combustion = results['prod_CO2_tCO2']/results['prod_MeOH_tMeOH']
-
-
-
-
- # !!!!! This does not take the energy consumption into account in the right way 
- # - maybe we should not do anything about the energy consuymption since the energy island is made from additional energy. If we also reduce the energy consumption this would make the island look even better. 
-# The convensional production of MeOH with SMR has emissions.  
-# https://www-sciencedirect-com.ez.statsbiblioteket.dk/science/article/pii/S0360319925031830#bib3
-
-# Well-to-tank emissions 
-#SMR_MeOH_WTT_CO2 = 1.80 #tCO2/tMeOH
-#SMR_MeOH_WTW_CO2 = CO2_combustion+SMR_MeOH_WTT_CO2  
-
-# Energy cost of abated CO2 when comparing to SMR (including production and assuming the energy island to be carbon neutral) 
-
-#energy_cost_CO2_abatement_SMR = n.generators_t.p['offshorewind'].sum()/(SMR_MeOH_WTW_CO2*results['prod_MeOH_tMeOH'])
-
-
-
 
 
 '''   ---   Curtailment wind   ---   '''   
@@ -587,7 +586,7 @@ def plot_duration_curve_comp(
             plt.close(fig_legend)
             print(f"Saved legend figure to: {legend_filename}")
 
-        #plt.show()
+        plt.show()
 
     else:
         print("No series were plotted after cleaning (all empty or non-numeric).")
@@ -1246,8 +1245,8 @@ def plot_el_distribution(show_plot=False):
         ax2.get_legend().remove()
     
     ax2.set_ylabel("Wind CF")
-    ax2.set_xlabel("Month")
-    ax2.set_ylim(0, 1)
+    ax2.set_xlabel("")
+    ax2.set_ylim(0.5, 1)
     ax2.set_title("Monthly Average Wind Capacity Factor")
     
     plt.xticks(rotation=45)
@@ -1363,7 +1362,7 @@ def plot_el_distribution(show_plot=False):
             ax2.get_legend().remove()
             
         ax2.set_ylabel("Wind CF")
-        ax2.set_xlabel("Date")
+        ax2.set_xlabel("")
         ax2.set_ylim(0, 1)
         ax2.set_title("Wind Capacity Factor")
     
@@ -1565,8 +1564,8 @@ def plot_H2_distribution(show_plot=False):
         linewidth=linewidth_set
     )
     ax2.set_ylabel("Wind CF")
-    ax2.set_xlabel("Month")
-    ax2.set_ylim(0, 1)  # CF is typically 0–1
+    ax2.set_xlabel("")
+    ax2.set_ylim(0.5, 1)  # CF is typically 0–1
     ax2.set_title("Monthly Average Wind Capacity Factor")
     
     # REMOVE legend from lower plot (if any)
@@ -1667,7 +1666,7 @@ def plot_H2_distribution(show_plot=False):
             linewidth=linewidth_set
         )
         ax2.set_ylabel("Wind CF")
-        ax2.set_xlabel("Date")
+        ax2.set_xlabel("")
         ax2.set_ylim(0, 1)
         ax2.set_title("Wind Capacity Factor")
         
@@ -1765,6 +1764,201 @@ def plot_H2_distribution(show_plot=False):
 
 
 
+
+def plot_H2_distribution_with_filling_level(show_plot=False):
+
+    ymin_H2 = -30
+    ymax_H2 = 40
+
+    # --- Define H2-specific color mapping ---
+    p.color_dict_H2 = {
+        'H2 Storage Discharge': p.color_dict['H2_tank'],
+        'H2 Storage Charge': p.color_dict['H2_HP'],
+        'H2 Direct Consumption': p.color_dict['H2_Electrolysis']
+    }
+
+    # --- Storage level (0–1) ---
+    H2_store_level = (
+        n.stores_t.e['H2_tank'] /
+        n.stores.e_nom_opt['H2_tank']
+    )
+
+    # --- Produced H2 ---
+    p_H2_electrolysis_H2 = (
+        n.links_t.p0['H2_electrolysis'] *
+        n.links.efficiency['H2_electrolysis']
+    )
+
+    # --- Storage flows ---
+    H2_discharged_t = n.stores_t.p['H2_tank'].where(
+        n.stores_t.p['H2_tank'] >= 0, 0
+    )
+    H2_charged_t = n.stores_t.p['H2_tank'].where(
+        n.stores_t.p['H2_tank'] <= 0, 0
+    )
+
+    H2_direct_consumption = p_H2_electrolysis_H2 + H2_charged_t
+    H2_direct_consumption = H2_direct_consumption.mask(
+        H2_direct_consumption < 0.01, 0
+    )
+
+    # --- Flows dataframe (NO storage level here!) ---
+    H2_data = pd.DataFrame({
+        'H2 Storage Discharge': H2_discharged_t,
+        'H2 Storage Charge': H2_charged_t,
+        'H2 Direct Consumption': H2_direct_consumption
+    })
+
+    # --- Monthly averages ---
+    H2_data_monthly_avg = H2_data.resample('ME').mean()
+    CF_wind_monthly_avg = n.generators_t.p_max_pu.resample('ME').mean()
+    H2_store_level_monthly_avg = H2_store_level.resample('ME').mean()
+
+    # =========================
+    # Monthly figure
+    # =========================
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        3, 1,
+        figsize=fsize,
+        gridspec_kw={'height_ratios': [3, 1, 1]},
+        sharex=True
+    )
+
+    # --- Top: H2 flows ---
+    H2_data_monthly_avg.plot.area(
+        ax=ax1,
+        linewidth=0.01,
+        color=p.color_dict_H2
+    )
+    ax1.set_ylabel("H₂ Usage [MW$_{H2}$]")
+    ax1.set_title("Monthly Average Hydrogen Usage")
+    ax1.set_ylim(ymin_H2, ymax_H2)
+
+    if ax1.get_legend() is not None:
+        ax1.get_legend().remove()
+
+    # --- Middle: Wind CF ---
+    CF_wind_monthly_avg.plot(
+        ax=ax2,
+        color='steelblue',
+        linewidth=linewidth_set
+    )
+    ax2.set_ylabel("Wind CF")
+    ax2.set_ylim(0, 1)
+    ax2.set_title("Monthly Average Wind Capacity Factor")
+
+    if ax2.get_legend() is not None:
+        ax2.get_legend().remove()
+
+    # --- Bottom: H2 storage level ---
+    H2_store_level_monthly_avg.plot(
+        ax=ax3,
+        color='darkgreen',
+        linewidth=linewidth_set
+    )
+    ax3.set_ylabel("H₂ Storage Level")
+    ax3.set_xlabel("Month")
+    ax3.set_ylim(0, 1)
+    ax3.set_title("Monthly Average H₂ Storage Filling Level")
+
+    if ax3.get_legend() is not None:
+        ax3.get_legend().remove()
+
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+
+    title = ax1.get_title()
+    safe_title = re.sub(r'[<>:"/\\|?*]', '_', title)
+    filename = safe_title.replace(" ", "_") + ".png"
+
+    if no_title:
+        ax1.set_title("")
+        ax2.set_title("")
+        ax3.set_title("")
+
+    plt.savefig(file_path_plot / filename, dpi=dpi_custom)
+    if show_plot:
+        plt.show()
+    plt.close()
+
+    # =========================
+    # Weekly figures
+    # =========================
+    for week_start in week_starts:
+        week_end = week_start + pd.Timedelta(days=6)
+
+        data_week = H2_data.loc[week_start:week_end]
+        CF_wind_week = n.generators_t.p_max_pu.loc[week_start:week_end]
+        H2_store_level_week = H2_store_level.loc[week_start:week_end]
+
+        fig, (ax1, ax2, ax3) = plt.subplots(
+            3, 1,
+            figsize=fsize,
+            gridspec_kw={'height_ratios': [3, 1, 1]},
+            sharex=True
+        )
+
+        data_week.plot.area(
+            ax=ax1,
+            linewidth=0.01,
+            color=p.color_dict_H2
+        )
+        ax1.set_ylabel("H₂ Usage [MW$_{H2}$]")
+        ax1.set_title(
+            f"Hydrogen Consumption "
+            f"{week_start.date()} to {week_end.date()}"
+        )
+        ax1.set_ylim(ymin_H2, ymax_H2)
+
+        if ax1.get_legend() is not None:
+            ax1.get_legend().remove()
+
+        CF_wind_week.plot(
+            ax=ax2,
+            color='steelblue',
+            linewidth=linewidth_set
+        )
+        ax2.set_ylabel("Wind CF")
+        ax2.set_ylim(0, 1)
+        ax2.set_title("Wind Capacity Factor")
+
+        if ax2.get_legend() is not None:
+            ax2.get_legend().remove()
+
+        H2_store_level_week.plot(
+            ax=ax3,
+            color='darkgreen',
+            linewidth=linewidth_set
+        )
+        ax3.set_ylabel("H₂ Storage Level")
+        ax3.set_xlabel("Date")
+        ax3.set_ylim(0, 1)
+        ax3.set_title("H₂ Storage Filling Level")
+
+        if ax3.get_legend() is not None:
+            ax3.get_legend().remove()
+
+        plt.xticks(rotation=45)
+        plt.tight_layout()
+
+        title = ax1.get_title()
+        safe_title = re.sub(r'[<>:"/\\|?*]', '_', title)
+        filename = safe_title.replace(" ", "_") + ".png"
+
+        if no_title:
+            ax1.set_title("")
+            ax2.set_title("")
+            ax3.set_title("")
+
+        plt.savefig(file_path_plot / filename, dpi=dpi_custom)
+        if show_plot:
+            plt.show()
+        plt.close(fig)
+
+    return
+
+
+
 def plot_CO2_distribution(show_plot=False):
     ymin_CO2 = -3
     ymax_CO2 = 10
@@ -1841,8 +2035,8 @@ def plot_CO2_distribution(show_plot=False):
         linewidth=linewidth_set
     )
     ax2.set_ylabel("Wind CF")
-    ax2.set_xlabel("Month")
-    ax2.set_ylim(0, 1)  # CF is typically 0–1
+    ax2.set_xlabel("")
+    ax2.set_ylim(0.5, 1)  # CF is typically 0–1
     ax2.set_title("Monthly Average Wind Capacity Factor")
     
     # REMOVE legend from lower plot (if any)
@@ -1937,7 +2131,7 @@ def plot_CO2_distribution(show_plot=False):
             linewidth=linewidth_set
         )
         ax2.set_ylabel("Wind CF")
-        ax2.set_xlabel("Date")
+        ax2.set_xlabel("")
         ax2.set_ylim(0, 1)
         ax2.set_title("Wind Capacity Factor")
         
@@ -2031,6 +2225,183 @@ def plot_CO2_distribution(show_plot=False):
         plt.show()
     plt.close()
     return percentages
+
+
+
+
+def plot_CO2_distribution_with_store_filling_level(show_plot=False):
+    ymin_CO2 = -3
+    ymax_CO2 = 10
+
+    # --- Totals ---
+    p_DOC_vacuum_CO2_total = n.links_t.p0['DOC_vacuum'].sum()
+    CO2_stored_total = n.stores_t.p['CO2_stored'][n.stores_t.p['CO2_stored'] > 0].sum()
+    CO2_from_store = CO2_stored_total / p_DOC_vacuum_CO2_total
+
+    # --- Time series ---
+    CO2_produced_t = n.links_t.p0['DOC_vacuum']
+    CO2_discharged_t = n.stores_t.p['CO2_stored'].where(n.stores_t.p['CO2_stored'] >= 0, 0)
+    CO2_charged_t = n.stores_t.p['CO2_stored'].where(n.stores_t.p['CO2_stored'] <= 0, 0)
+    CO2_direct_consumption_t = CO2_produced_t + CO2_charged_t
+    CO2_direct_consumption_t[CO2_direct_consumption_t < 1e-3] = 0
+
+    CO2_store_level = (
+        n.stores_t.e['CO2_stored'] /
+        n.stores.e_nom_opt['CO2_stored']
+    )
+
+    CO2_data = pd.DataFrame({
+        'CO2 Storage Discharge': CO2_discharged_t,
+        'CO2 Storage Charge': CO2_charged_t,
+        'CO2 Direct Consumption': CO2_direct_consumption_t,
+    })
+    
+    
+
+
+    # --- Monthly averages ---
+    CO2_data_monthly_avg = CO2_data.resample('ME').mean()
+    CF_wind_monthly_avg = n.generators_t.p_max_pu.resample('ME').mean()
+    CO2_storage_level_monthly_avg = CO2_store_level.resample('ME').mean()
+
+    # --- Figure: 3 subplots ---
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        3, 1,
+        figsize=(12, 10),
+        gridspec_kw={'height_ratios': [3, 1, 1]},
+        sharex=True
+    )
+
+    # --- Top: CO2 flows ---
+    CO2_data_monthly_avg.plot.area(
+        ax=ax1,
+        linewidth=0.01,
+        color=p.color_dict_CO2
+    )
+    ax1.set_ylabel("CO2 Usage [tCO2/h]")
+    ax1.set_title("Monthly Average CO2 usage")
+    ax1.set_ylim(ymin_CO2, ymax_CO2)
+
+    if ax1.get_legend() is not None:
+        ax1.get_legend().remove()
+
+    # --- Middle: Wind CF ---
+    CF_wind_monthly_avg.plot(
+        ax=ax2,
+        color='steelblue',
+        linewidth=linewidth_set
+    )
+    ax2.set_ylabel("Wind CF")
+    ax2.set_ylim(0, 1)
+    ax2.set_title("Monthly Average Wind Capacity Factor")
+
+    if ax2.get_legend() is not None:
+        ax2.get_legend().remove()
+
+    # --- Bottom: CO2 Storage Level ---
+    CO2_storage_level_monthly_avg.plot(
+        ax=ax3,
+        color='darkgreen',
+        linewidth=linewidth_set
+    )
+    ax3.set_ylabel("CO₂ Storage Level")
+    ax3.set_xlabel("Month")
+    ax3.set_ylim(0, 1)
+    ax3.set_title("Monthly Average CO₂ Storage Filling Level")
+
+    if ax3.get_legend() is not None:
+        ax3.get_legend().remove()
+
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+
+    title = ax1.get_title()
+    safe_title = re.sub(r'[<>:"/\\|?*]', '_', title)
+    filename = safe_title.replace(" ", "_") + ".png"
+
+    if no_title:
+        ax1.set_title("")
+        ax2.set_title("")
+        ax3.set_title("")
+
+    plt.savefig(file_path_plot / filename, dpi=dpi_custom)
+    if show_plot:
+        plt.show()
+    plt.close()
+
+    # =========================
+    # Weekly plots
+    # =========================
+    for week_start in week_starts:
+        week_end = week_start + pd.Timedelta(days=6)
+
+        data_week = CO2_data.loc[week_start:week_end]
+        CF_wind_week = n.generators_t.p_max_pu.loc[week_start:week_end]
+        CO2_storage_level_week = CO2_store_level.loc[week_start:week_end]
+
+        fig, (ax1, ax2, ax3) = plt.subplots(
+            3, 1,
+            figsize=(12, 10),
+            gridspec_kw={'height_ratios': [3, 1, 1]},
+            sharex=True
+        )
+
+        data_week.plot.area(
+            ax=ax1,
+            linewidth=0.01,
+            color=p.color_dict_CO2
+        )
+        ax1.set_ylabel("CO2 Usage [tCO2/h]")
+        ax1.set_title(f"CO2 Consumption {week_start.date()} to {week_end.date()}")
+        ax1.set_ylim(ymin_CO2, ymax_CO2)
+
+        if ax1.get_legend() is not None:
+            ax1.get_legend().remove()
+
+        CF_wind_week.plot(
+            ax=ax2,
+            color='steelblue',
+            linewidth=linewidth_set
+        )
+        ax2.set_ylabel("Wind CF")
+        ax2.set_ylim(0, 1)
+        ax2.set_title("Wind Capacity Factor")
+
+        if ax2.get_legend() is not None:
+            ax2.get_legend().remove()
+
+        CO2_storage_level_week.plot(
+            ax=ax3,
+            color='darkgreen',
+            linewidth=linewidth_set
+        )
+        ax3.set_ylabel("CO₂ Storage Level")
+        ax3.set_xlabel("Date")
+        ax3.set_ylim(0, 1)
+        ax3.set_title("CO₂ Storage Filling Level")
+
+        if ax3.get_legend() is not None:
+            ax3.get_legend().remove()
+
+        plt.xticks(rotation=45)
+        plt.tight_layout()
+
+        title = ax1.get_title()
+        safe_title = re.sub(r'[<>:"/\\|?*]', '_', title)
+        filename = safe_title.replace(" ", "_") + ".png"
+
+        if no_title:
+            ax1.set_title("")
+            ax2.set_title("")
+            ax3.set_title("")
+
+        plt.savefig(file_path_plot / filename, dpi=dpi_custom)
+        if show_plot:
+            plt.show()
+        plt.close(fig)
+
+    return
+
 
 
 def plot_capital_cost(show_plot=False):
@@ -2156,8 +2527,196 @@ def plot_capital_cost(show_plot=False):
 
 
 
+
+def plot_methanol_cost_breakdown(show_plot=False):
+
+    capex = n.statistics.capex()
+    opex = n.statistics.opex()
+    
+    cost_cap_op = capex.add(opex, fill_value=0)
+    
+    
+    MeOH_lhv = p.MeOH_lhv # MWh/tonne
+    
+    
+    prod_MeOH = n.loads_t.p['MeOH_demand'].sum()/MeOH_lhv #tonne
+    
+    
+    meoh_cost_per_tech = cost_cap_op/prod_MeOH
+    
+    
+    
+    # --------------------------------------------------
+    # INPUTS
+    # --------------------------------------------------
+    
+    
+    default_color = "#7f7f7f"
+    
+    # --------------------------------------------------
+    # DATA
+    # --------------------------------------------------
+    
+    meoh_cost_per_tech = (cost_cap_op / prod_MeOH)/1000   # €/kg
+    
+    labels = meoh_cost_per_tech.index.tolist()
+    values = meoh_cost_per_tech.values
+    
+    # True waterfall baseline
+    running = np.cumsum(values) - values
+    
+    # --------------------------------------------------
+    # PLOT
+    # --------------------------------------------------
+    
+    fig, ax = plt.subplots(figsize=(16, 10))
+    
+    label_offset = 0.03 * np.max(np.abs(values))
+    
+    for i, (label, value, bottom) in enumerate(zip(labels, values, running)):
+    
+        # ✅ FIX: extract carrier name if index is a tuple
+        if isinstance(label, tuple):
+            tech = label[1]
+        else:
+            tech = label
+    
+        color = p.color_dict.get(tech, default_color)
+    
+        ax.bar(
+            i,
+            value,
+            bottom=bottom,
+            color=color,
+            edgecolor="black",
+            width=0.8
+        )
+    
+        ax.text(
+            i,
+            bottom + value + label_offset if value >= 0 else bottom - label_offset,
+            f"{value:.3f}",
+            ha="center",
+            va="bottom" if value >= 0 else "top",
+            fontsize=14,
+            fontweight="bold",
+            rotation=90
+        )
+    
+    # --------------------------------------------------
+    # FINAL TOTAL BAR
+    # --------------------------------------------------
+    
+    total_lcom = values.sum()
+    
+    ax.bar(
+        len(labels),
+        total_lcom,
+        color="red",
+        edgecolor="black",
+        width=0.8
+    )
+    
+    ax.text(
+        len(labels),
+        total_lcom + 0.03 * total_lcom,
+        f"{total_lcom:.3f}",
+        ha="center",
+        va="bottom",
+        fontsize=15,
+        fontweight="bold",
+        rotation=90
+    )
+    
+    # --------------------------------------------------
+    # FORMATTING + HEADSPACE
+    # --------------------------------------------------
+    
+    ax.set_ylabel("Levelized Cost of Methanol [€/kg]", fontsize=24)
+    #ax.set_title("Methanol Cost Breakdown", fontsize=20)
+    
+    ax.set_xticks(range(len(labels) + 1))
+    ax.set_xticklabels(
+        [str(l) for l in labels] + ["Total LCOM"],
+        rotation=45,
+        ha="right",
+        fontsize=14
+    )
+    
+    ymax = total_lcom * 1.2
+    ax.set_ylim(bottom=min(0, running.min()), top=ymax)
+    
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    
+    plt.tight_layout()
+    
+    filename = "methanol_cost_breakdown.png"
+    
+    
+    
+    plt.savefig(file_path_plot / filename, dpi=dpi_custom)
+    if show_plot:
+        plt.show()
+    plt.close(fig)
+    return meoh_cost_per_tech
+
+
+def cal_LCoM_with_reduction():
+    """
+    Calculates LCoM if the reductions from digdaya was applied
+
+    Returns
+    -------
+    LCoM_reduced : float
+        DESCRIPTION.
+
+    """
+    meoh_cost_per_tech = plot_methanol_cost_breakdown(show_plot=False)
+    meoh_cost_per_tech = meoh_cost_per_tech.droplevel(0)
+    share_reduced = np.mean([455, 491]) / np.mean([1700, 1870])
+    meoh_cost_DOC_total = meoh_cost_per_tech['DOC_vacuum'] + meoh_cost_per_tech['DOC_EC']
+    meoh_cost_DOC_total_reduction = meoh_cost_DOC_total * (1-share_reduced)
+    LCoM_reduced = meoh_cost_per_tech.sum()-meoh_cost_DOC_total_reduction
+    return LCoM_reduced
+    
+
+
+def abatement_cost():
+    
+    LCoM_reduced = (cal_LCoM_with_reduction()*1000)/p.MeOH_lhv
+    
+    HFO_CO2_emission_tfuel = 3.11 # tCO2/tfuel https://www.engineeringtoolbox.com/co2-emission-fuels-d_1085.html 
+    HFO_LHV = 10.83 # MWh/tfuel https://www.engineeringtoolbox.com/fuels-higher-calorific-values-d_169.html
+    HFO_CO2_emission_MWh = HFO_CO2_emission_tfuel/HFO_LHV
+    HFO_2024_price_tfuel = 554.50 * 0.91 # €/tfuel https://shipandbunker.com/prices/emea/nwe/be-anr-antwerp
+    HFO_2024_price_MWh = HFO_2024_price_tfuel/HFO_LHV
+    MeOH_cost_EUR_MWh = (n.statistics.capex(aggregate_groups='sum').sum()+n.statistics.opex(aggregate_groups='sum').sum())/n.loads_t.p['MeOH_demand'].sum()
+    abate_dict = {
+        "additional": MeOH_cost_EUR_MWh / HFO_CO2_emission_MWh,
+        "assume_price": (MeOH_cost_EUR_MWh - HFO_2024_price_MWh) / HFO_CO2_emission_MWh,
+        "additional_reduced": LCoM_reduced / HFO_CO2_emission_MWh,
+        "assume_price_reduced": (LCoM_reduced - HFO_2024_price_MWh) / HFO_CO2_emission_MWh,
+    }
+    return abate_dict
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+
+
+
+
 #%%%
 if load_sensitivity_analysis == True:
+    
     
     ''' ---   Sensitivity analysis load   ---   '''
     
@@ -2168,32 +2727,63 @@ if load_sensitivity_analysis == True:
     
     
     # The different sensitivity analysis:
-    paths = {
+    paths_all = {
         #'path_cost_links': f"{p.country}_{'Sensitivity_Analysis_on_Methanol_Cost_Links_Capital_Cost'}",
         #'path_E': f"{p.country}_{'Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption'}",
         #'path_capacity': f"{p.country}_{'Sensitivity_Analysis_on_Methanol_Cost_Store_capacity'}",
         #'path_cost_store': f"{p.country}_{'Sensitivity_Analysis_on_Methanol_Cost_Store_and_Generator_Capital_Cost'}"
         
         #Every thing
-        #'path_E': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
-        #'path_cost_links': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Links_Capital_Cost',
-        #'path_cost_store':'DNK_Sensitivity_Analysis_on_Methanol_Cost_Store_and_Generator_Capital_Cost',
-        #'path_capacity' : 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Store_Capacity',
-        #'path_E_weather_year': 'DNK_weather_year_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
-        #'path_E_no_ramp_lim': 'DNK_no_ramp_lim_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
-        #'path_E_no_mpl': 'DNK_no_mpl_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
-        
-        
-        #Subset
         'path_E': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
         'path_cost_links': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Links_Capital_Cost',
         'path_cost_store':'DNK_Sensitivity_Analysis_on_Methanol_Cost_Store_and_Generator_Capital_Cost',
         'path_capacity' : 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Store_Capacity',
+        'path_E_weather_year': 'DNK_weather_year_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+        'path_E_no_ramp_lim': 'DNK_no_ramp_lim_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+        'path_E_no_mpl': 'DNK_no_mpl_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+        
+        
+        #Subset
+        #'path_E': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+        #'path_cost_links': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Links_Capital_Cost',
+        #'path_cost_store':'DNK_Sensitivity_Analysis_on_Methanol_Cost_Store_and_Generator_Capital_Cost',
+        #'path_capacity' : 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Store_Capacity',
 
         
         
     }
         
+    
+    paths_mpl = {
+        'path_E': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+        'path_E_no_mpl': 'DNK_no_mpl_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+        
+    }
+    
+    paths_cost_energy = {
+        'path_E': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+        'path_cost_links': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Links_Capital_Cost',
+        'path_cost_store':'DNK_Sensitivity_Analysis_on_Methanol_Cost_Store_and_Generator_Capital_Cost', 
+    }
+    
+    
+    paths_weather = {
+        'path_E': 'DNK_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+        'path_E_weather_year': 'DNK_weather_year_Sensitivity_Analysis_on_Methanol_Cost_Energy_Consumption',
+    }
+    
+    
+    paths_to_include = 'all'
+    
+    if paths_to_include == 'cost_energy':
+        paths = paths_cost_energy
+    elif paths_to_include == 'weather':
+        paths = paths_weather
+    elif paths_to_include == 'all':
+        paths = paths_all
+    elif paths_to_include == 'mpl':
+        paths = paths_mpl
+    
 
     """
     #Select the sensitivity analysis
@@ -2223,8 +2813,161 @@ if load_sensitivity_analysis == True:
     
     sens_plot_df = combined_df
     
-    installed_cap_sensitivity = sens_plot_df[['p_nom_H2_electrolysis_MW_H2','p_nom_MeOH_MW_MeOH', 'p_nom_DOC_vacuum_tCO2_h', 'p_nom_H2_compressor_MW_H2', 'p_nom_battery_charger_MW_e','p_nom_CO2_liquefaction_MW_e', 'p_nom_wind_MW_e' ]]
+        
+    if paths_to_include == 'weather' or 'mpl':
+        sens_plot_df = sens_plot_df[
+            (sens_plot_df.index == 0) |
+            (sens_plot_df['analysis_type'] != 'path_E')
+        ].reset_index(drop=True)
+
+        
+    
+    
+    installed_cap_sensitivity = sens_plot_df[['p_nom_H2_electrolysis_MW_H2','p_nom_MeOH_MW_MeOH', 'p_nom_DOC_vacuum_tCO2_h', 'p_nom_DOC_EC_tCO2_h' , 'p_nom_H2_compressor_MW_H2', 'p_nom_battery_charger_MW_e','p_nom_CO2_liquefaction_MW_e', 'p_nom_wind_MW_e' ]]
     installed_cap_sensitivity_base = installed_cap_sensitivity.loc[0]
+    
+    
+    sens_summary = sens_plot_df[['cost_MeOH', 'technology', 'param_value', 'analysis_type', 'p_nom_H2_electrolysis_MW_H2','p_nom_MeOH_MW_MeOH', 'p_nom_DOC_vacuum_tCO2_h', 'p_nom_DOC_EC_tCO2_h', 'p_nom_H2_compressor_MW_H2', 'p_nom_battery_charger_MW_e','p_nom_CO2_liquefaction_MW_e', 'p_nom_wind_MW_e' ]]
+    
+    
+    cols = [
+        'p_nom_H2_electrolysis_MW_H2',
+        'p_nom_MeOH_MW_MeOH',
+        'p_nom_DOC_vacuum_tCO2_h',
+        'p_nom_DOC_EC_tCO2_h',
+        'p_nom_H2_compressor_MW_H2',
+        'p_nom_battery_charger_MW_e',
+        'p_nom_CO2_liquefaction_MW_e',
+        'p_nom_wind_MW_e'
+    ]
+    
+    # Copy to avoid modifying original DataFrame
+    #sens_summary_pct = sens_summary.copy()
+    sens_summary_pct = combined_df[['cost_MeOH', 'technology', 'param_value', 'analysis_type', 'p_nom_H2_electrolysis_MW_H2','p_nom_MeOH_MW_MeOH', 'p_nom_DOC_vacuum_tCO2_h', 'p_nom_DOC_EC_tCO2_h', 'p_nom_H2_compressor_MW_H2', 'p_nom_battery_charger_MW_e','p_nom_CO2_liquefaction_MW_e', 'p_nom_wind_MW_e' ]]
+    
+    
+    # Calculate percentage change relative to row 0
+    sens_summary_pct[cols] = (
+        sens_summary[cols]
+        .div(sens_summary.loc[0, cols])
+        .sub(1)
+        .mul(100)
+    )
+
+     
+    
+    
+    cols = ['cost_MeOH', 'p_nom_H2_electrolysis_MW_H2', 'p_nom_MeOH_MW_MeOH',
+        'p_nom_DOC_vacuum_tCO2_h', 'p_nom_DOC_EC_tCO2_h', 'p_nom_H2_compressor_MW_H2',
+        'p_nom_battery_charger_MW_e', 'p_nom_CO2_liquefaction_MW_e', 'p_nom_wind_MW_e']
+
+    base = combined_df.loc[0, cols]
+    
+    #mask = combined_df['analysis_type'].isin(['path_E', 'path_cost_links'])
+    #mask = combined_df['analysis_type'].isin(['path_E_no_mpl'])
+    mask = combined_df['analysis_type'].isin(['path_E_weather_year'])
+    
+    
+    sens_summary_pct = (
+        combined_df.loc[mask | (combined_df.index == 0),
+                        ['technology', 'param_value', 'analysis_type'] + cols]
+        .copy()
+    )
+    
+    # Percentage change relative to the base case (row 0)
+    sens_summary_pct[cols] = (
+        sens_summary_pct[cols]
+        .div(base.replace(0, np.nan))   # avoid inf where base = 0
+        .sub(1)
+        .mul(100)
+    )
+    
+        
+    rows_largest_change = {
+        col: sens_summary_pct.loc[sens_summary_pct[col].abs().idxmax()]
+        for col in cols
+    }
+
+    
+    largest_change_df = (
+        pd.DataFrame(rows_largest_change)
+        .T
+        .reset_index()
+        .rename(columns={'index': 'component'})
+    )
+    
+    
+        
+    change_values_df = largest_change_df[
+        ['component']
+    ].assign(
+        change_value_pct=[
+            largest_change_df.loc[i, comp]
+            for i, comp in enumerate(largest_change_df['component'])
+        ]
+    )
+
+    change_values_df = change_values_df.set_index('component')
+
+    """ Store changes """    
+    
+    # Expand stores into columns
+    stores_df = sens_plot_df['e_nom_stores'].apply(pd.Series)
+    
+    
+    
+    # Base case (row 0)
+    stores_base = stores_df.loc[0]
+    
+    # Combine metadata + stores
+    sens_summary_stores = pd.concat(
+        [
+            sens_plot_df[['cost_MeOH', 'technology', 'param_value', 'analysis_type']],
+            stores_df
+        ],
+        axis=1
+    )
+    
+    store_cols = stores_df.columns.tolist()    
+    
+    sens_summary_pct_stores = sens_summary_stores.copy()
+    
+    sens_summary_pct_stores[store_cols] = (
+        sens_summary_stores[store_cols]
+        .div(sens_summary_stores.loc[0, store_cols])
+        .sub(1)
+        .mul(100)
+    )
+        
+    
+    
+    rows_largest_change_stores = {
+    col: sens_summary_pct_stores.loc[
+        sens_summary_pct_stores[col].abs().idxmax()
+    ]
+    for col in store_cols
+}
+    
+    largest_change_df_stores = (
+    pd.DataFrame(rows_largest_change_stores)
+    .T
+    .reset_index()
+    .rename(columns={'index': 'store'})
+)
+    
+    change_values_df_stores = (
+    largest_change_df_stores[['store']]
+    .assign(
+        change_value_pct=[
+            largest_change_df_stores.loc[i, store]
+            for i, store in enumerate(largest_change_df_stores['store'])
+        ]
+    )
+)
+    
+    change_values_df_stores = change_values_df_stores.set_index('store')
+    
+    
     
     
     pct_change = (
@@ -2258,6 +3001,30 @@ if load_sensitivity_analysis == True:
     
     pct_percentile_stores = pct_change_stores.quantile([0.05, 0.95])
     max_pct_change_stores = pct_change_stores.max(axis=0)
+    
+    
+    meta_cols = ['technology', 'param_value', 'analysis_type']
+
+    # Expand stores into columns, keeping the scenario info
+    stores_df = (
+        combined_df[meta_cols]
+        .join(combined_df['e_nom_stores'].apply(pd.Series))
+    )
+    store_cols = [c for c in stores_df.columns if c not in meta_cols]
+    
+    base_st = stores_df.loc[0, store_cols].astype(float)
+    
+    mask = combined_df['analysis_type'].isin(['path_E', 'path_cost_links','path_cost_store'])
+    stores_pct = stores_df.loc[mask | (stores_df.index == 0)].copy()
+    
+    # Percentage change relative to the base case (row 0)
+    stores_pct[store_cols] = (
+        stores_pct[store_cols]
+        .astype(float)
+        .div(base_st.replace(0, np.nan))   # NaN where a store is 0 in the base case
+        .sub(1)
+        .mul(100)
+    )
     
 
     
@@ -2864,25 +3631,44 @@ bat_discharg = n.links_t.p0['battery_discharger']
 test_df = n.stores
 
 
+#%%% Run functions 
+
+
+#print("DataFrame shape:", sens_plot_df.shape)
+#print("cost_MeOH present:", "cost_MeOH" in sens_plot_df.columns)
+#print("cost_MeOH dtype:", sens_plot_df["cost_MeOH"].dtype)
+#print(sens_plot_df[["analysis_type", "technology", "cost_MeOH"]].head())
+
+
 def plot_figures_paper(n, show_plot=False, load_sensitivity_analysis=False, include_title = False):
     methanol_price_compare(show_plot=show_plot)
     installed_capacity_plot(show_plot=show_plot)
     store_capacity_hours_plot(show_plot=show_plot)
     plot_H2_distribution(show_plot=show_plot)
     plot_CO2_distribution(show_plot=show_plot)
+    plot_CO2_distribution_with_store_filling_level(show_plot=show_plot)
     plot_el_distribution(show_plot=show_plot)
     plot_capital_cost(show_plot=show_plot)
     #plot_duration_curve_comp(n, p.color_dict, components='generators', file_path_plot=file_path_plot)
-    plot_duration_curve_comp(n, p.color_dict, components=['links', 'generators'],exclude=['heat_to_waste', 'CO2_vaporization'], file_path_plot=file_path_plot)
+    plot_duration_curve_comp(n, p.color_dict, components=['links', 'generators'],exclude=['heat_to_waste', 'CO2_vaporization','MeOH_free_charge', 'MeOH_free_discharge'], file_path_plot=file_path_plot)
     #plot_duration_curve_comp(n, p.color_dict, components='stores', file_path_plot=file_path_plot)
     #plot_sankey_diagram(n)
+    plot_methanol_cost_breakdown(show_plot=show_plot)
     if load_sensitivity_analysis == True:
-        tornado_test = plot_tornado(sens_plot_df=combined_df, show_plot=show_plot, top_n = 10)
-        plot_tornado_old(combined_df)
+        #tornado_test = plot_tornado(sens_plot_df=combined_df, show_plot=show_plot, top_n = 10)
+        #plot_tornado_old(combined_df)
         tornado_test_new = plot_tornado_new(sens_plot_df=combined_df, show_plot=True, top_n = 10)
+        #tornado_test_new = plot_tornado_new(sens_plot_df=sens_plot_df, show_plot=True, top_n = 10)
 
 
-plot_figures_paper(n,show_plot=False, load_sensitivity_analysis=False)
+plot_figures_paper(n,show_plot=True, load_sensitivity_analysis=False)
+
+
+
+
+plot_CO2_distribution_with_store_filling_level(show_plot=True)
+
+plot_H2_distribution_with_filling_level(show_plot=True)
 
 
 
@@ -2898,13 +3684,1876 @@ H2_percent = plot_H2_distribution(show_plot=False)
 CO2_percent = plot_CO2_distribution(show_plot=False)
 el_percent = plot_el_distribution(show_plot=False)
 MeOH_price = methanol_price_compare(show_plot=False)
-CF_all = plot_duration_curve_comp(n, p.color_dict, components=['links', 'generators'],exclude=['heat_to_waste', 'CO2_vaporization'], file_path_plot=file_path_plot) 
+CF_all = plot_duration_curve_comp(n, p.color_dict, components=['links', 'generators'],exclude=['heat_to_waste', 'CO2_vaporization', 'MeOH_free_charge', 'MeOH_free_discharge'], file_path_plot=file_path_plot) 
 mean_CF_links = CF_all["links"].mean(axis=0)
 mean_CF_generator = CF_all["generators"].mean(axis=0)
+meoh_cost_per_tech = plot_methanol_cost_breakdown(show_plot=False)
+LCoM_reduced = cal_LCoM_with_reduction()
+abatement_cost = abatement_cost()
+electricity_cost = (n.statistics.capex().loc["Generator", "offshorewind"]+n.statistics.opex(aggregate_time='sum').loc["Generator", "offshorewind"]) / n.generators_t.p["offshorewind"].sum()
 
 for k in MeOH_price: # Convert to €/kg
     MeOH_price[k] /= 1000
 
 
+
+
+
+
+def technology_kpi_df(data, value_column=None, unit="", name_prefix=""):
+    """
+    Convert technology-indexed data (DataFrame, Series, dict or scalar)
+    into a KPI DataFrame with columns: name, value, unit.
+    """
+
+    def _from_series(series):
+        return pd.DataFrame({
+            "name": name_prefix + series.index.astype(str),
+            "value": series.values,
+            "unit": unit,
+        })
+    
+    
+    #  scalar (float / int / numpy scalar)
+    if isinstance(data, (int, float, np.number)):
+        return pd.DataFrame({
+            "name": [name_prefix.rstrip("_") or "value"],
+            "value": [data],
+            "unit": [unit],
+        })
+
+
+    # dict
+    if isinstance(data, dict):
+        return _from_series(pd.Series(data))
+
+    # Series
+    if isinstance(data, pd.Series):
+        return _from_series(data)
+
+    # DataFrame
+    if isinstance(data, pd.DataFrame):
+        if value_column is None:
+            raise ValueError(
+                "value_column must be provided when data is a DataFrame."
+            )
+        if value_column not in data.columns:
+            raise KeyError(
+                f"value_column must be one of {list(data.columns)}, "
+                f"got {value_column!r}"
+            )
+
+        return _from_series(data[value_column])
+
+    raise TypeError(
+        "data must be a pandas DataFrame, Series, or dict."
+    )
+
+
+sensitivity_store_changes_df = technology_kpi_df(data = change_values_df_stores, value_column = 'change_value_pct', unit = '\%', name_prefix= f'{paths_to_include}_pct_')
+sensitivity_changes_df = technology_kpi_df(data = change_values_df, value_column = 'change_value_pct', unit = '\%', name_prefix= f'{paths_to_include}_pct_')
+
+
+LCoM_reduced_df = technology_kpi_df(data= LCoM_reduced, unit = '€/kg$_{MeOH}$', name_prefix='LCoM_reduced' )
+meoh_cost_per_tech = meoh_cost_per_tech.droplevel(0)
+meoh_cost_per_tech_df = technology_kpi_df(data=meoh_cost_per_tech, unit = '€/kg$_{MeOH}$', name_prefix='LCoM_distribution_')
+abatement_cost_df = technology_kpi_df(data=abatement_cost, unit = '€/tCO$_2$', name_prefix= 'abatement_cost_')
+
+store_hr_df = technology_kpi_df(data = store_hr, unit='h', name_prefix='store_hr_')
+installed_cap_df = technology_kpi_df(data=installed, value_column='relative_increase_pct', unit= '\%', name_prefix='cap_rel_percent_')
+capex_result_df = technology_kpi_df(data = capex_percent, unit= '\%', name_prefix='capex_percent_')
+H2_percent_df = technology_kpi_df(data = H2_percent, unit='\%', name_prefix='H2_percent_' )
+CO2_percent_df = technology_kpi_df(data = CO2_percent, unit='\%', name_prefix='CO2_percent_' )
+el_percent_df = technology_kpi_df(data = el_percent, unit='\%', name_prefix='el_percent_' )
+MeOH_price_df = technology_kpi_df(data = MeOH_price, unit='€/kg$_{MeOH}$')
+mean_CF_links_df = technology_kpi_df(data=mean_CF_links, name_prefix='CF_mean_')
+max_pct_change_df = technology_kpi_df(data=max_pct_change,unit= '\%', name_prefix='max_pct_change_')
+max_pct_change_stores_df = technology_kpi_df(data=max_pct_change_stores, unit= '\%',name_prefix='max_pct_change_')
+electricity_cost_df = technology_kpi_df(data=electricity_cost, unit= '€/MWh$_e$',name_prefix='electricity_cost_')
+
+price_scale_df = pd.DataFrame([{
+    "name": "methanol_cost_vs_fossil_price",
+    "value": (
+        MeOH_price["MeOH_cost_sim"] /
+        MeOH_price["MeOH_fossil_Europe_2024_price"]
+    ).mean(),
+    "unit": ""
+}])
+
+
+    
+combined_df = pd.concat(
+    [store_hr_df, installed_cap_df, capex_result_df,H2_percent_df, CO2_percent_df, el_percent_df, MeOH_price_df, mean_CF_links_df, price_scale_df, max_pct_change_stores_df, max_pct_change_df, meoh_cost_per_tech_df, LCoM_reduced_df, abatement_cost_df, sensitivity_store_changes_df, sensitivity_changes_df, electricity_cost_df ],
+    ignore_index=True
+)
+
+
+
+combined_df_NU = (
+    combined_df
+    .drop(columns=["unit"])
+    .assign(name=lambda d: d["name"] + "_NU")
+)
+
+df_to_datax(df=combined_df, filename='data_load_results.tex')
+df_to_datax(df=combined_df_NU, filename='data_load_results_NU.tex')
+
+
+#With scenario name
+
+combined_df['name'] = scenario + '_' + combined_df['name']
+ 
+
+combined_df_NU = (
+    combined_df
+    .drop(columns=["unit"])
+    .assign(name=lambda d: d["name"] + "_NU")
+)
+
+df_to_datax(df=combined_df, filename=f'data_load_results_{scenario}.tex')
+df_to_datax(df=combined_df_NU, filename=f'data_load_results_NU_{scenario}.tex')
+
+
+
+
+
+
+
+
+
+
+#%%%
+
+"Quick check for the revision before doing correct rerun"
+
+print(n.buses)
+
+busss = n.buses
+storesss = n.stores
+
+CO2_captured = n.buses.index[n.buses.carrier == "DOC_vacuum"]
+H2_delivered = n.buses.index[n.buses.carrier == "H2_HP"]
+print(n.buses_t.marginal_price[H2_delivered].mean())
+print(n.buses_t.marginal_price[CO2_captured].mean())
+
+
+el_buses = n.buses.index[n.buses.carrier == "AC"]   # adjust if your bus is named differently
+p_el = n.buses_t.marginal_price[el_buses]           # [EUR/MWh], hourly
+
+# simple mean
+print("Mean electricity price [EUR/MWh]:")
+print(p_el.mean().round(2))
+
+
+
+el_buses_perfect = n_perfect.buses.index[n_perfect.buses.carrier == "AC"]   # adjust if your bus is named differently
+p_el_perfect = n_perfect.buses_t.marginal_price[el_buses_perfect]           # [EUR/MWh], hourly
+
+# simple mean
+print("Perfect Mean electricity price [EUR/MWh]:")
+print(p_el_perfect.mean().round(2))
+
+
+
+
+
+
+def consumption(net, bus, exclude=()):
+    """Hourly withdrawal from `bus` by loads and links, excluding stores and links whose
+    name or carrier contains any string in `exclude`."""
+    cons = net.loads_t.p[net.loads.index[net.loads.bus == bus]].sum(axis=1)
+    ports = [c[3:] for c in net.links.columns if c.startswith("bus") and c[3:].isdigit()]
+    for i in ports:
+        links = net.links.index[net.links[f"bus{i}"] == bus]
+        links = [l for l in links
+                 if not any(x in l or x in str(net.links.at[l, "carrier"]) for x in exclude)]
+        if links:
+            cons = cons + net.links_t[f"p{i}"][links].clip(lower=0).sum(axis=1)
+    return cons
+
+def weighted_price(net, bus, exclude=()):
+    p = net.buses_t.marginal_price[bus]
+    c = consumption(net, bus, exclude)
+    return pd.Series({"simple_mean": p.mean(),
+                      "weighted_mean": (p * c).sum() / c.sum(),
+                      "annual_use": c.sum()})
+
+rows = {}
+for name, net in {"n": n, "n_perfect": n_perfect}.items():
+    h2  = net.buses.index[net.buses.carrier == "H2_HP"][0]
+    co2 = net.buses.index[net.buses.carrier == "DOC_vacuum"][0]
+    rows[(name, "H2 [EUR/MWh]")] = weighted_price(net, h2)
+    rows[(name, "CO2 [EUR/t]")]  = weighted_price(net, co2, exclude=("liquefaction",))
+
+print(pd.DataFrame(rows).T.round(2))
+
+
+
+
+
+
+def lcom_breakdown(net, meoh_bus="MeOH", synth=None, meoh_t=None, exclude=("free",)):
+    """
+    Levelised cost of methanol breakdown [EUR/t MeOH].
+
+    net      : solved PyPSA network (hourly)
+    meoh_bus : bus where methanol demand sits
+    synth    : list of synthesis link names; if None, all links delivering to meoh_bus
+               (except those whose name contains a string in `exclude`, e.g. free-store links)
+    meoh_t   : annual methanol output [t]; if None, taken from loads on meoh_bus
+    """
+    L = net.links
+    ports = [c[3:] for c in L.columns if c.startswith("bus") and c[3:].isdigit()]
+    meoh_carrier = net.buses.at[meoh_bus, "carrier"]
+    meoh_buses = net.buses.index[net.buses.carrier == meoh_carrier]     # incl. free-store bus
+
+    # --- find synthesis links: deliver to the methanol bus ---
+    if synth is None:
+        synth = [l for l in L.index
+                 if any(L.at[l, f"bus{i}"] == meoh_bus and net.links_t[f"p{i}"][l].sum() < 0
+                        for i in ports)
+                 and L.at[l, "bus0"] not in meoh_buses
+                 and not any(x in l for x in exclude)]
+
+    rows = {}
+
+    # --- synthesis inputs, valued at their bus shadow price ---
+    for l in synth:
+        for i in ports:
+            b = L.at[l, f"bus{i}"]
+            if pd.isna(b) or b == "" or b in meoh_buses:
+                continue
+            w = net.links_t[f"p{i}"][l].clip(lower=0)                  # withdrawal from bus b
+            if w.sum() == 0:
+                continue
+            label = f"{net.buses.at[b, 'carrier']} input"
+            rows[label] = rows.get(label, 0) + (net.buses_t.marginal_price[b] * w).sum()
+
+        rows["Synthesis capex + FOM"] = rows.get("Synthesis capex + FOM", 0) \
+            + L.at[l, "capital_cost"] * L.at[l, "p_nom_opt"]
+        rows["Synthesis VOM"] = rows.get("Synthesis VOM", 0) \
+            + (L.at[l, "marginal_cost"] * net.links_t.p0[l].clip(lower=0)).sum()
+
+    # --- methanol storage (all stores on methanol-carrier buses) ---
+    st = net.stores[net.stores.bus.isin(meoh_buses)]
+    rows["MeOH storage"] = (st.capital_cost * st.e_nom_opt).sum()
+
+    # --- links between methanol buses (e.g. free-store charge/discharge) ---
+    ml = L.index[L.bus0.isin(meoh_buses) & L.bus1.isin(meoh_buses)]
+    if len(ml):
+        rows["MeOH buffer links"] = (L.loc[ml, "marginal_cost"] *
+                                     net.links_t.p0[ml].clip(lower=0)).sum().sum() \
+                                    + (L.loc[ml, "capital_cost"] * L.loc[ml, "p_nom_opt"]).sum()
+
+    # --- methanol output & price check ---
+    loads = net.loads.index[net.loads.bus == meoh_bus]
+    d = net.loads_t.p[loads].sum(axis=1)
+    if meoh_t is None:
+        meoh_t = d.sum()
+    value = (net.buses_t.marginal_price[meoh_bus] * d).sum()
+
+    out = pd.Series(rows) / meoh_t
+    out["= Total (sum of components)"] = out.sum()
+    out["Check: weighted MeOH price"] = value / meoh_t
+    out["Gap (rent of fixed assets)"] = out["Check: weighted MeOH price"] - out["= Total (sum of components)"]
+    return out
+
+
+
+lcom = pd.DataFrame({
+    "n":         lcom_breakdown(n),
+    "n_perfect": lcom_breakdown(n_perfect),
+})
+lcom["Difference"] = lcom["n"] - lcom["n_perfect"]
+print(lcom.round(1))
+
+
+
+
+
+
+
+p_perf = n_perfect.buses_t.marginal_price["electricity_bus"]
+g = n_perfect.generators.loc[n_perfect.generators.carrier.str.contains("wind", case=False)]
+
+
+
+
+
+g = n_perfect.generators.loc["offshorewind"]
+gen = n_perfect.generators_t.p["offshorewind"]
+print(f"Curtailment n_perfect: {1 - gen.sum() / (g.p_nom_opt * len(gen)):.2%}")
+print(f"Wind market value:     {(p_perf * gen).sum() / gen.sum():.2f} EUR/MWh")
+
+p_perf.loc["2019-03"].plot(figsize=(10, 3), lw=0.8)   # adjust year; look for a pattern
+
+
+g = n.generators.loc["offshorewind"]
+gen = n.generators_t.p["offshorewind"]
+p_n = n.buses_t.marginal_price["electricity_bus"]
+avail = n.get_switchable_as_dense("Generator", "p_max_pu")["offshorewind"] * g.p_nom_opt
+
+print(f"Capacity factor (available): {avail.sum() / (g.p_nom_opt * len(gen)):.1%}")
+print(f"Capacity factor (delivered): {gen.sum() / (g.p_nom_opt * len(gen)):.1%}")
+print(f"Curtailment n:               {1 - gen.sum() / avail.sum():.2%}")
+print(f"Wind market value n:         {(p_n * gen).sum() / gen.sum():.2f} EUR/MWh")
+
+
+
+SF_wind = n.generators.p_nom_opt['offshorewind']/n_perfect_draft.generators.p_nom_opt['offshorewind']
+
+
+def offwind_lcoe(net, name):
+    gens = net.generators.index[net.generators.carrier.str.contains("wind", case=False)]
+    g = net.generators.loc[gens]
+    gen_p = net.generators_t.p[gens]                                   # MWh/h (hourly)
+
+    p_max_pu = net.get_switchable_as_dense("Generator", "p_max_pu")[gens]   # static or time-varying
+
+    capex = g.capital_cost * g.p_nom_opt                               # EUR/yr (annualised)
+    opex  = (gen_p * g.marginal_cost).sum()                            # EUR/yr
+    produced  = gen_p.sum()                                            # MWh/yr delivered
+    available = (p_max_pu * g.p_nom_opt).sum()                         # MWh/yr before curtailment
+
+    df = pd.DataFrame({
+        "capacity_MW":            g.p_nom_opt,
+        "available_GWh":          available / 1e3,
+        "delivered_GWh":          produced / 1e3,
+        "curtailment_%":          (1 - produced / available) * 100,
+        "LCOE_available_EUR/MWh": (capex + opex) / available,
+        "LCOE_delivered_EUR/MWh": (capex + opex) / produced,
+    })
+    df.index = pd.MultiIndex.from_product([[name], df.index], names=["network", "generator"])
+    return df
+
+lcoe = pd.concat([offwind_lcoe(n, "n"), offwind_lcoe(n_perfect, "n_perfect")])
+print(lcoe.round(1))
+
+#print(f"n_perfect price: min {p_perf.min():.2f}, max {p_perf.max():.2f}, std {p_perf.std():.2f} EUR/MWh")
+#print(f"capital_cost/8760 + mc: {(g.capital_cost / 8760 + g.marginal_cost).round(2).to_dict()}")
+#print(lcoe.round(1))   # LCOE table from before: n_perfect LCOE should be ~39.15
+
+
+
+for name, net in {"n": n, "n_perfect": n_perfect}.items():
+    gens = net.generators.index[net.generators.carrier.str.contains("wind", case=False)]
+    g = net.generators.loc[gens]
+    gen_p = net.generators_t.p[gens]
+    price = net.buses_t.marginal_price[g.bus].values           # price at each generator's bus
+
+    market_value = (gen_p * price).sum() / gen_p.sum()
+    lcoe = (g.capital_cost * g.p_nom_opt + (gen_p * g.marginal_cost).sum()) / gen_p.sum()
+    print(f"{name}: market value {market_value.round(1).to_dict()}  |  "
+          f"LCOE delivered {lcoe.round(1).to_dict()}  |  extendable {g.p_nom_extendable.to_dict()}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+store = "MeOH_free_store"
+
+e = n.stores_t.e[store]                       # filling level [MWh]
+e_nom = n.stores.at[store, "e_nom_opt"]       # optimised capacity [MWh]
+if e_nom == 0:                                # if not extendable, use e_nom
+    e_nom = n.stores.at[store, "e_nom"]
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 6), sharex=True)
+
+# absolute level
+ax1.plot(e.index, e / 1e3, lw=1, color="tab:blue")
+ax1.axhline(e_nom / 1e3, ls="--", color="grey", lw=1, label=f"capacity = {e_nom/1e3:,.1f} GWh")
+ax1.set_ylabel("Filling level [GWh]")
+ax1.legend(loc="upper right")
+ax1.set_title(f"{store} – state of charge")
+
+# relative level
+soc = e / e_nom * 100 if e_nom > 0 else e * 0
+soc_free = soc
+ax2.fill_between(soc.index, soc, color="tab:blue", alpha=0.4, lw=0)
+ax2.plot(soc.index, soc, lw=0.8, color="tab:blue")
+ax2.set_ylim(0, 105)
+ax2.set_ylabel("Filling level [%]")
+ax2.set_xlabel("")
+
+for ax in (ax1, ax2):
+    ax.grid(alpha=0.3)
+
+fig.tight_layout()
+fig.savefig(f"{store}_filling_level.png", dpi=300)
+plt.show()
+
+
+
+
+
+store = "MeOH_store"
+
+e = n.stores_t.e[store]                       # filling level [MWh]
+e_nom = n.stores.at[store, "e_nom_opt"]       # optimised capacity [MWh]
+if e_nom == 0:                                # if not extendable, use e_nom
+    e_nom = n.stores.at[store, "e_nom"]
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 6), sharex=True)
+
+# absolute level
+ax1.plot(e.index, e / 1e3, lw=1, color="tab:blue")
+ax1.axhline(e_nom / 1e3, ls="--", color="grey", lw=1, label=f"capacity = {e_nom/1e3:,.1f} GWh")
+ax1.set_ylabel("Filling level [GWh]")
+ax1.legend(loc="upper right")
+ax1.set_title(f"{store} – state of charge")
+
+# relative level
+soc = e / e_nom * 100 if e_nom > 0 else e * 0
+ax2.fill_between(soc.index, soc, color="tab:blue", alpha=0.4, lw=0)
+ax2.plot(soc.index, soc, lw=0.8, color="tab:blue")
+ax2.set_ylim(0, 105)
+ax2.set_ylabel("Filling level [%]")
+ax2.set_xlabel("")
+
+for ax in (ax1, ax2):
+    ax.grid(alpha=0.3)
+
+fig.tight_layout()
+fig.savefig(f"{store}_filling_level.png", dpi=300)
+plt.show()
+
+
+
+
+
+import matplotlib.dates as mdates
+
+stores = {"MeOH_free_store": "tab:green", "MeOH_store": "tab:blue"}
+
+start = pd.Timestamp(year=n.snapshots[0].year, month=11, day=17)
+week = n.snapshots[(n.snapshots >= start) & (n.snapshots < start + pd.Timedelta("7D"))]
+
+e = n.stores_t.e.loc[week, list(stores)] / 1e3        # level [GWh]
+p = n.stores_t.p.loc[week, list(stores)] / 1e3        # +discharge / -charge [GWh/h]
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(13, 7), sharex=True,
+                               gridspec_kw={"height_ratios": [2, 1]})
+
+# --- filling levels ---
+for s, c in stores.items():
+    e_nom = n.stores.at[s, "e_nom_opt"] or n.stores.at[s, "e_nom"]
+    ax1.plot(e.index, e[s], lw=1.5, color=c, label=f"{s} (cap. {e_nom/1e3:,.1f} GWh)")
+    ax1.axhline(e_nom / 1e3, ls="--", lw=0.8, color=c, alpha=0.6)
+ax1.plot(e.index, e.sum(axis=1), lw=1, ls=":", color="k", label="Total stored")
+ax1.set_ylabel("Filling level [GWh]")
+ax1.set_title("Methanol stores – November")
+ax1.legend(loc="upper right", fontsize=9)
+
+# --- charge / discharge ---
+for s, c in stores.items():
+    ax2.plot(p.index, -p[s], lw=1, color=c, label=s)  # flip: +charge, -discharge
+ax2.axhline(0, color="k", lw=0.6)
+ax2.set_ylabel("Charge (+) / discharge (−)\n[GWh/h]")
+ax2.legend(loc="upper right", fontsize=9)
+
+for ax in (ax1, ax2):
+    ax.grid(alpha=0.3)
+ax2.xaxis.set_major_locator(mdates.DayLocator(interval=2))
+ax2.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+
+fig.tight_layout()
+fig.savefig("MeOH_stores_november.png", dpi=300)
+plt.show()
+
+
+
+
+#A combined store
+
+
+stores = ["MeOH_free_store", "MeOH_store"]
+
+start = pd.Timestamp(year=n.snapshots[0].year, month=11, day=17)
+week = n.snapshots[(n.snapshots >= start) & (n.snapshots < start + pd.Timedelta("7D"))]
+
+# combined level and net power (internal transfers cancel out in the sum)
+e_tot = n.stores_t.e.loc[week, stores].sum(axis=1) / 1e3          # [GWh]
+p_tot = -n.stores_t.p.loc[week, stores].sum(axis=1) / 1e3         # +charge / -discharge [GWh/h]
+cap_tot = sum((n.stores.at[s, "e_nom_opt"] or n.stores.at[s, "e_nom"]) for s in stores) / 1e3
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(13, 7), sharex=True,
+                               gridspec_kw={"height_ratios": [2, 1]})
+
+# --- combined filling level ---
+ax1.fill_between(e_tot.index, e_tot, color="tab:blue", alpha=0.3, lw=0)
+ax1.plot(e_tot.index, e_tot, lw=1.5, color="tab:blue", label="Combined methanol storage")
+ax1.axhline(cap_tot, ls="--", lw=0.8, color="grey", label=f"Combined capacity = {cap_tot:,.1f} GWh")
+ax1.set_ylabel("Filling level [GWh]")
+ax1.set_title("Combined methanol storage – week from 17 November")
+ax1.legend(loc="upper right", fontsize=9)
+
+# --- net charge / discharge ---
+ax2.fill_between(p_tot.index, p_tot, where=p_tot >= 0, color="tab:green", alpha=0.5, lw=0, label="Charging")
+ax2.fill_between(p_tot.index, p_tot, where=p_tot < 0, color="tab:red", alpha=0.5, lw=0, label="Discharging")
+ax2.axhline(0, color="k", lw=0.6)
+ax2.set_ylabel("Net charge (+) / discharge (−)\n[GWh/h]")
+ax2.legend(loc="upper right", fontsize=9)
+
+for ax in (ax1, ax2):
+    ax.grid(alpha=0.3)
+ax2.xaxis.set_major_locator(mdates.DayLocator(interval=1))
+ax2.xaxis.set_major_formatter(mdates.DateFormatter("%a %d %b"))
+ax2.xaxis.set_minor_locator(mdates.HourLocator(byhour=[6, 12, 18]))
+
+fig.tight_layout()
+fig.savefig("MeOH_combined_store_week_17nov.png", dpi=300)
+plt.show()
+
+
+
+
+stores = ["MeOH_free_store", "MeOH_store"]
+w = n.snapshot_weightings.stores          # hours per snapshot (1 for hourly)
+
+# combined level and net power (internal transfers cancel out in the sum)
+e_tot = n.stores_t.e[stores].sum(axis=1) / 1e3                 # [GWh]
+p_tot = -n.stores_t.p[stores].sum(axis=1) / 1e3                # +charge / -discharge [GWh/h]
+cap_tot = sum((n.stores.at[s, "e_nom_opt"] or n.stores.at[s, "e_nom"]) for s in stores) / 1e3
+
+# daily net energy in/out of the combined store [GWh/day]
+p_daily = p_tot.mul(w).resample("D").sum()
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(14, 7), sharex=True,
+                               gridspec_kw={"height_ratios": [2, 1]})
+
+# --- combined filling level ---
+ax1.plot(e_tot.index, e_tot, lw=0.4, color="tab:blue", alpha=0.5, label="Hourly")
+ax1.plot(e_tot.resample("D").mean(), lw=1.5, color="tab:blue", label="Daily mean")
+ax1.axhline(cap_tot, ls="--", lw=0.8, color="grey", label=f"Combined capacity = {cap_tot:,.1f} GWh")
+ax1.set_ylabel("Filling level [GWh]")
+ax1.set_title("Combined methanol storage – full year")
+ax1.legend(loc="upper right", fontsize=9)
+
+# --- daily net charge / discharge ---
+ax2.bar(p_daily.index, p_daily.clip(lower=0), width=1, color="tab:green", alpha=0.7, label="Net charging")
+ax2.bar(p_daily.index, p_daily.clip(upper=0), width=1, color="tab:red", alpha=0.7, label="Net discharging")
+ax2.axhline(0, color="k", lw=0.6)
+ax2.set_ylabel("Net charge (+) / discharge (−)\n[GWh/day]")
+ax2.legend(loc="upper right", fontsize=9)
+
+for ax in (ax1, ax2):
+    ax.grid(alpha=0.3)
+ax2.xaxis.set_major_locator(mdates.MonthLocator())
+ax2.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+
+fig.tight_layout()
+fig.savefig("MeOH_combined_store_year.png", dpi=300)
+plt.show()
+
+# throughput summary
+print(f"Annual charged:    {p_tot.clip(lower=0).mul(w).sum():,.1f} GWh")
+print(f"Annual discharged: {-p_tot.clip(upper=0).mul(w).sum():,.1f} GWh")
+
+
+
+
+
+
+free, paid, bus = "MeOH_free_store", "MeOH_store", "MeOH"
+B = 336                                               # block length [h]
+sn = n.snapshots
+
+E = n.stores.at[free, "e_nom"] / 1e3                  # free buffer [GWh]
+e_free = n.stores_t.e[free] / 1e3                     # [GWh]
+dem = n.loads_t.p[n.loads.index[n.loads.bus == bus]].sum(axis=1) / 1e3   # [GWh/h]
+
+block = pd.Series(np.arange(len(sn)) // B, index=sn)
+borrowed = E - e_free                                 # demand served ahead of supply [GWh]
+
+# cumulative demand / supply within each block (supply = production + paid store, net)
+cum_dem = dem.groupby(block).cumsum() - dem.groupby(block).transform("first")
+cum_sup = e_free - E + cum_dem
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 7.5),
+                               gridspec_kw={"height_ratios": [1, 1.3]})
+
+# ---------- (a) full year: use of the relaxation ----------
+ax1.fill_between(sn, borrowed, color="tab:orange", alpha=0.5, lw=0)
+ax1.plot(sn, borrowed, color="tab:orange", lw=0.6)
+ax1.axhline(E, ls="--", lw=0.8, color="grey")
+ax1.text(sn[5], E * 1.02, f"Free buffer = {E:,.1f} GWh (2 weeks of demand)",
+         fontsize=8, color="grey", va="bottom")
+for t in sn[::B]:
+    ax1.axvline(t, color="k", lw=0.3, alpha=0.3)
+ax1.set_ylim(0, E * 1.15)
+ax1.set_ylabel("Demand served ahead\nof supply [GWh]")
+ax1.set_title("(a) Use of the two-week demand relaxation over the year", loc="left", fontsize=10)
+ax1.xaxis.set_major_locator(mdates.MonthLocator())
+ax1.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+ax1.grid(alpha=0.3)
+
+# ---------- (b) zoom: the block with largest use ----------
+k = borrowed.groupby(block).max().idxmax()
+idx = block.index[block == k]
+hrs = np.arange(len(idx))
+cd, cs = cum_dem.loc[idx].values, cum_sup.loc[idx].values
+
+ax2.fill_between(hrs, cd - E, cd, color="tab:blue", alpha=0.12, lw=0,
+                 label="Feasible corridor (free buffer)")
+ax2.plot(hrs, cd, color="k", lw=1.2, ls="--", label="Cumulative demand")
+ax2.plot(hrs, cs, color="tab:blue", lw=1.8, label="Cumulative supply (production + paid storage)")
+ax1.axvspan(idx[0], idx[-1], color="tab:blue", alpha=0.15)   # mark zoom in panel (a)
+
+ax2.set_xlim(0, B)
+ax2.set_xticks(np.arange(0, B + 1, 24))
+ax2.set_xticklabels([f"{d}" for d in range(0, B // 24 + 1)])
+ax2.set_xlabel(f"Day within two-week period (starting {idx[0]:%d %b})")
+ax2.set_ylabel("Cumulative methanol [GWh]")
+ax2.set_title("(b) Example period: supply may lag demand, but must catch up by the end",
+              loc="left", fontsize=10)
+ax2.legend(loc="upper left", fontsize=8, frameon=False)
+ax2.grid(alpha=0.3)
+
+fig.tight_layout()
+fig.savefig("MeOH_relaxation.png", dpi=300)
+fig.savefig("MeOH_relaxation.pdf")
+plt.show()
+
+print(f"Mean use of buffer: {borrowed.mean():.1f} GWh ({borrowed.mean()/E:.0%} of capacity)")
+print(f"Blocks where buffer is fully used: {(borrowed.groupby(block).max() > 0.99*E).sum()}")
+
+
+
+
+
+
+
+
+
+
+free, bus = "MeOH_free_store", "MeOH"
+B, sn = 336, n.snapshots
+
+E   = n.stores.at[free, "e_nom"]                            # [MWh]
+e   = n.stores_t.e[free]                                    # buffer level [MWh]
+dem = n.loads_t.p[n.loads.index[n.loads.bus == bus]].sum(axis=1)   # [MWh/h]
+
+dev = (E / 2 - e) / 1e3                                     # [GWh] + behind demand / - ahead of demand
+block = pd.Series(np.arange(len(sn)) // B, index=sn)
+
+# actual flows [MWh/h]
+buf  = -n.links_t.p1["MeOH_free_discharge"] - n.links_t.p0["MeOH_free_charge"]   # + to demand / - refill
+paid = n.stores_t.p["MeOH_store"]                                                 # + discharge / - charge
+ports = [c[3:] for c in n.links.columns if c.startswith("bus") and c[3:].isdigit()]
+synth = pd.Series(0.0, index=sn)
+for i in ports:
+    for l in n.links.index[(n.links[f"bus{i}"] == bus) & ~n.links.index.str.contains("free")]:
+        synth += (-n.links_t[f"p{i}"][l]).clip(lower=0)
+
+# most-used full period (largest |deviation| integral)
+full = block.value_counts().loc[lambda s: s == B].index
+k    = dev.abs().groupby(block).sum().loc[full].idxmax()
+idx  = block.index[block == k]
+days = np.arange(len(idx)) / 24
+lim  = E / 2 / 1e3
+
+with plt.rc_context({"font.size": 10, "axes.titlesize": 10.5, "axes.labelsize": 10,
+                     "xtick.labelsize": 9, "ytick.labelsize": 9, "legend.fontsize": 8.5}):
+
+    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(8.0, 10.8),
+                                        gridspec_kw={"height_ratios": [1, 1.1, 1.1], "hspace": 0.75})
+
+    # ---------- (a) whole year ----------
+    ax1.fill_between(sn, dev, where=dev > 0, color="tab:orange", alpha=0.7, lw=0,
+                     label="Behind demand (buffer covers demand)")
+    ax1.fill_between(sn, dev, where=dev < 0, color="tab:green", alpha=0.7, lw=0,
+                     label="Ahead of demand (production stored in buffer)")
+    ax1.axvspan(idx[0], idx[-1], color="tab:blue", alpha=0.12, label="Period shown in (b) and (c)")
+    ax1.axhline(0, color="k", lw=0.8)
+    for t in sn[::B]:
+        ax1.axvline(t, color="k", lw=0.3, alpha=0.25)
+    m = max(dev.abs().max() * 1.5, 0.05)
+    ax1.set_ylim(-m, m)
+    ax1.set_xlim(sn[0], sn[-1])
+    ax1.set_ylabel("Deviation from\ndemand [GWh]")
+    ax1.set_title("(a) Use of the free buffer over the year", loc="left", fontweight="bold")
+    ax1.xaxis.set_major_locator(mdates.MonthLocator())
+    ax1.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, frameon=False)
+    ax1.text(0.99, 0.95,
+             f"Allowed: ±{lim:.1f} GWh (one week of demand)\n"
+             f"Max behind: {dev.max():.2f} GWh ({dev.max()/lim:.0%})\n"
+             f"Max ahead: {-dev.min():.2f} GWh ({-dev.min()/lim:.0%})",
+             transform=ax1.transAxes, ha="right", va="top", fontsize=8.5,
+             bbox=dict(boxstyle="round", fc="white", ec="0.8"))
+    ax1.grid(alpha=0.3)
+
+    # ---------- (b) actual hourly flows ----------
+    w = idx
+    pos = [("Methanol synthesis", synth.loc[w], "tab:blue"),
+           ("Paid storage (discharge)", paid.loc[w].clip(lower=0), "tab:purple"),
+           ("Free buffer (discharge)", buf.loc[w].clip(lower=0), "tab:orange")]
+    neg = [("Paid storage (charge)", paid.loc[w].clip(upper=0), "tab:purple"),
+           ("Free buffer (refill)", buf.loc[w].clip(upper=0), "tab:green")]
+    bot = np.zeros(len(w))
+    for lab, v, c in pos:
+        ax2.fill_between(days, bot, bot + v.values, step="post", color=c, alpha=0.7, lw=0, label=lab)
+        bot += v.values
+    bot = np.zeros(len(w))
+    for lab, v, c in neg:
+        ax2.fill_between(days, bot, bot + v.values, step="post", color=c, alpha=0.4, lw=0,
+                         hatch="///", label=lab)
+        bot += v.values
+    ax2.step(days, dem.loc[w].values, where="post", color="k", lw=1.2, ls="--", label="Methanol demand")
+    ax2.axhline(0, color="k", lw=0.6)
+    ax2.set_xlim(0, B / 24)
+    ax2.set_xticks(range(0, B // 24 + 1))
+    ax2.set_ylabel("Methanol flow [MWh/h]\n(+ supply / − charging)")
+    ax2.set_xlabel(f"Day of the two-week period starting {idx[0]:%d %B}")
+    ax2.set_title("(b) Where the methanol comes from, hour by hour", loc="left", fontweight="bold")
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=3, frameon=False)
+    ax2.grid(alpha=0.3)
+
+    # ---------- (c) cumulative deviation in the period ----------
+    d = dev.loc[idx].values
+    ax3.axhspan(-lim, lim, color="tab:blue", alpha=0.08, label=f"Allowed range (±{lim:.1f} GWh)")
+    ax3.fill_between(days, d, where=d > 0, color="tab:orange", alpha=0.7, lw=0, label="Behind demand")
+    ax3.fill_between(days, d, where=d < 0, color="tab:green", alpha=0.7, lw=0, label="Ahead of demand")
+    ax3.plot(days, d, color="k", lw=0.8)
+    ax3.axhline(0, color="k", lw=0.8)
+    ax3.plot([B / 24], [0], marker="o", color="k", ms=6, zorder=5)
+    ax3.annotate("Back to zero at the\nend of every period", xy=(B / 24, 0),
+                 xytext=(B / 24 - 4, lim * 0.6), arrowprops=dict(arrowstyle="->", lw=0.8), fontsize=8.5)
+    ax3.set_xlim(0, B / 24)
+    ax3.set_ylim(-lim * 1.1, lim * 1.1)
+    ax3.set_xticks(range(0, B // 24 + 1))
+    ax3.set_ylabel("Deviation from\ndemand [GWh]")
+    ax3.set_xlabel(f"Day of the two-week period starting {idx[0]:%d %B}")
+    ax3.set_title("(c) Accumulated deviation in the same period", loc="left", fontweight="bold")
+    ax3.legend(loc="lower left", frameon=False, ncol=3)
+    ax3.grid(alpha=0.3)
+
+    fig.align_ylabels([ax1, ax2, ax3])
+    fig.savefig("MeOH_relaxation.png", dpi=300, bbox_inches="tight")
+    fig.savefig("MeOH_relaxation.pdf", bbox_inches="tight")
+    plt.show()
+
+
+
+
+
+
+
+
+
+from matplotlib.lines import Line2D
+
+free, bus = "MeOH_free_store", "MeOH"
+B, sn = 336, n.snapshots
+
+E   = n.stores.at[free, "e_nom"]                                        # [MWh]
+e   = n.stores_t.e[free]
+dem = n.loads_t.p[n.loads.index[n.loads.bus == bus]].sum(axis=1)       # [MWh/h]
+dev = (E / 2 - e) / 1e3                                                 # [GWh] + behind / - ahead
+lim = E / 2 / 1e3
+block = pd.Series(np.arange(len(sn)) // B, index=sn)
+
+# actual flows [MWh/h]
+buf  = -n.links_t.p1["MeOH_free_discharge"] - n.links_t.p0["MeOH_free_charge"]   # + to demand / - refill
+paid = n.stores_t.p["MeOH_store"]                                                 # + discharge / - charge
+ports = [c[3:] for c in n.links.columns if c.startswith("bus") and c[3:].isdigit()]
+synth = pd.Series(0.0, index=sn)
+for i in ports:
+    for l in n.links.index[(n.links[f"bus{i}"] == bus) & ~n.links.index.str.contains("free")]:
+        synth += (-n.links_t[f"p{i}"][l]).clip(lower=0)
+
+# periods: furthest behind / furthest ahead (full two-week periods only)
+full = block.value_counts().loc[lambda s: s == B].index
+k_behind = dev.groupby(block).max().loc[full].idxmax()
+k_ahead  = dev.groupby(block).min().loc[full].idxmin()
+periods = {"behind": block.index[block == k_behind], "ahead": block.index[block == k_ahead]}
+
+C = {"synth": "tab:blue", "paid": "tab:purple", "behind": "tab:orange", "ahead": "tab:green"}
+
+
+def plot_flows(ax, idx, title):
+    days = np.arange(len(idx)) / 24
+    bot = np.zeros(len(idx))
+    for v, c in [(synth.loc[idx], C["synth"]), (paid.loc[idx].clip(lower=0), C["paid"]),
+                 (buf.loc[idx].clip(lower=0), C["behind"])]:
+        ax.fill_between(days, bot, bot + v.values, step="post", color=c, alpha=0.7, lw=0)
+        bot += v.values
+    bot = np.zeros(len(idx))
+    for v, c in [(paid.loc[idx].clip(upper=0), C["paid"]), (buf.loc[idx].clip(upper=0), C["ahead"])]:
+        ax.fill_between(days, bot, bot + v.values, step="post", color=c, alpha=0.4, lw=0, hatch="///")
+        bot += v.values
+    ax.step(days, dem.loc[idx].values, where="post", color="k", lw=1.1, ls="--")
+    ax.axhline(0, color="k", lw=0.6)
+    ax.set_xlim(0, B / 24)
+    ax.set_xticks(range(0, B // 24 + 1, 2))
+    ax.set_title(title, loc="left", fontweight="bold")
+    ax.grid(alpha=0.3)
+
+
+def plot_dev(ax, idx, title):
+    days = np.arange(len(idx)) / 24
+    d = dev.loc[idx].values
+    ax.axhspan(-lim, lim, color="tab:blue", alpha=0.07)
+    ax.fill_between(days, d, where=d > 0, color=C["behind"], alpha=0.7, lw=0)
+    ax.fill_between(days, d, where=d < 0, color=C["ahead"], alpha=0.7, lw=0)
+    ax.plot(days, d, color="k", lw=0.8)
+    ax.axhline(0, color="k", lw=0.8)
+    ax.plot([B / 24], [0], marker="o", color="k", ms=5, zorder=5)
+    ax.set_xlim(0, B / 24)
+    ax.set_ylim(-lim * 1.1, lim * 1.1)
+    ax.set_xticks(range(0, B // 24 + 1, 2))
+    ax.set_xlabel(f"Day of period starting {idx[0]:%d %b}")
+    ax.set_title(title, loc="left", fontweight="bold")
+    ax.grid(alpha=0.3)
+
+
+with plt.rc_context({"font.size": 9.5, "axes.titlesize": 10, "axes.labelsize": 9.5,
+                     "xtick.labelsize": 8.5, "ytick.labelsize": 8.5, "legend.fontsize": 8.5}):
+
+    fig = plt.figure(figsize=(8.0, 11.0))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1, 1.15, 1.15], hspace=0.85, wspace=0.12)
+    ax_a = fig.add_subplot(gs[0, :])
+    ax_b1 = fig.add_subplot(gs[1, 0]); ax_b2 = fig.add_subplot(gs[1, 1], sharey=ax_b1)
+    ax_c1 = fig.add_subplot(gs[2, 0]); ax_c2 = fig.add_subplot(gs[2, 1], sharey=ax_c1)
+
+    # ---------- (a) whole year ----------
+    ax_a.fill_between(sn, dev, where=dev > 0, color=C["behind"], alpha=0.7, lw=0)
+    ax_a.fill_between(sn, dev, where=dev < 0, color=C["ahead"], alpha=0.7, lw=0)
+    for key, lab in [("behind", "b1, c1"), ("ahead", "b2, c2")]:
+        idx = periods[key]
+        ax_a.axvspan(idx[0], idx[-1], color=C[key], alpha=0.15)
+        ax_a.text(idx[0] + (idx[-1] - idx[0]) / 2, 0.97, lab, transform=ax_a.get_xaxis_transform(),
+                  ha="center", va="top", fontsize=8, color="0.2")
+    ax_a.axhline(0, color="k", lw=0.8)
+    for t in sn[::B]:
+        ax_a.axvline(t, color="k", lw=0.3, alpha=0.25)
+    m = max(dev.abs().max() * 1.6, 0.05)
+    ax_a.set_ylim(-m, m)
+    ax_a.set_xlim(sn[0], sn[-1])
+    ax_a.set_ylabel("Deviation from\ndemand [GWh]")
+    ax_a.set_title("(a) Use of the free buffer over the year", loc="left", fontweight="bold")
+    ax_a.xaxis.set_major_locator(mdates.MonthLocator())
+    ax_a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax_a.text(0.995, 0.04,
+              f"Allowed: ±{lim:.1f} GWh (one week of demand)   |   "
+              f"max behind {dev.max():.2f} GWh ({dev.max()/lim:.0%})   |   "
+              f"max ahead {-dev.min():.2f} GWh ({-dev.min()/lim:.0%})",
+              transform=ax_a.transAxes, ha="right", va="bottom", fontsize=8,
+              bbox=dict(boxstyle="round", fc="white", ec="0.8"))
+    ax_a.legend(handles=[Patch(color=C["behind"], alpha=0.7, label="Behind demand (buffer covers demand)"),
+                         Patch(color=C["ahead"], alpha=0.7, label="Ahead of demand (production stored in buffer)")],
+                loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False)
+    ax_a.grid(alpha=0.3)
+
+    # ---------- (b) flows ----------
+    plot_flows(ax_b1, periods["behind"], "(b1) Furthest behind demand")
+    plot_flows(ax_b2, periods["ahead"],  "(b2) Furthest ahead of demand")
+    ax_b1.set_ylabel("Methanol flow [MWh/h]\n(+ supply / − charging)")
+    plt.setp(ax_b2.get_yticklabels(), visible=False)
+    for ax, idx in [(ax_b1, periods["behind"]), (ax_b2, periods["ahead"])]:
+        ax.set_xlabel(f"Day of period starting {idx[0]:%d %b}")
+    fig.legend(handles=[Patch(color=C["synth"], alpha=0.7, label="Methanol synthesis"),
+                        Patch(color=C["paid"], alpha=0.7, label="Paid storage (discharge)"),
+                        Patch(color=C["behind"], alpha=0.7, label="Free buffer (discharge)"),
+                        Patch(fc=C["paid"], alpha=0.4, hatch="///", label="Paid storage (charge)"),
+                        Patch(fc=C["ahead"], alpha=0.4, hatch="///", label="Free buffer (refill)"),
+                        Line2D([], [], color="k", ls="--", lw=1.1, label="Methanol demand")],
+               loc="upper center", bbox_to_anchor=(0.5, ax_b1.get_position().y0 - 0.045),
+               ncol=3, frameon=False)
+
+    # ---------- (c) accumulated deviation ----------
+    plot_dev(ax_c1, periods["behind"], "(c1) Accumulated deviation")
+    plot_dev(ax_c2, periods["ahead"],  "(c2) Accumulated deviation")
+    ax_c1.set_ylabel("Deviation from\ndemand [GWh]")
+    plt.setp(ax_c2.get_yticklabels(), visible=False)
+    fig.legend(handles=[Patch(color=C["behind"], alpha=0.7, label="Behind demand"),
+                        Patch(color=C["ahead"], alpha=0.7, label="Ahead of demand"),
+                        Patch(color="tab:blue", alpha=0.07, label=f"Allowed range (±{lim:.1f} GWh)"),
+                        Line2D([], [], marker="o", color="k", ls="", ms=5, label="Must be zero at period end")],
+               loc="upper center", bbox_to_anchor=(0.5, ax_c1.get_position().y0 - 0.045),
+               ncol=4, frameon=False)
+
+    fig.align_ylabels([ax_a, ax_b1, ax_c1])
+    fig.savefig("MeOH_relaxation.png", dpi=300, bbox_inches="tight")
+    fig.savefig("MeOH_relaxation.pdf", bbox_inches="tight")
+    plt.show()
+
+print(f"Furthest behind: period from {periods['behind'][0]:%d %b}, {dev.max():.2f} GWh")
+print(f"Furthest ahead:  period from {periods['ahead'][0]:%d %b}, {-dev.min():.2f} GWh")
+
+
+
+
+
+
+
+
+
+
+
+free, paid, bus = "MeOH_free_store", "MeOH_store", "MeOH"
+B = 336                                               # block length [h]
+sn = n.snapshots
+
+E = n.stores.at[free, "e_nom"] / 1e3                  # buffer capacity [GWh]
+H = E / 2                                             # neutral level = half full [GWh]
+e_free = n.stores_t.e[free] / 1e3                     # [GWh]
+dem = n.loads_t.p[n.loads.index[n.loads.bus == bus]].sum(axis=1) / 1e3   # [GWh/h]
+
+block = pd.Series(np.arange(len(sn)) // B, index=sn)
+dev = H - e_free                                      # + behind demand / - ahead of demand [GWh]
+
+# cumulative demand / supply within each block (supply = production + paid store, net)
+cum_dem = dem.groupby(block).cumsum() - dem.groupby(block).transform("first")
+cum_sup = e_free - H + cum_dem
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 7.5),
+                               gridspec_kw={"height_ratios": [1, 1.3]})
+
+# ---------- (a) full year: use of the relaxation ----------
+ax1.fill_between(sn, dev, where=dev > 0, color="tab:orange", alpha=0.6, lw=0,
+                 label="Behind demand (buffer covers demand)")
+ax1.fill_between(sn, dev, where=dev < 0, color="tab:green", alpha=0.6, lw=0,
+                 label="Ahead of demand (production stored in buffer)")
+ax1.axhline(0, color="k", lw=0.8)
+for y in (H, -H):
+    ax1.axhline(y, ls="--", lw=0.8, color="grey")
+ax1.text(sn[5], H * 1.03, f"Allowed deviation = ±{H:,.1f} GWh (one week of demand)",
+         fontsize=8, color="grey", va="bottom")
+for t in sn[::B]:
+    ax1.axvline(t, color="k", lw=0.3, alpha=0.3)
+ax1.set_ylim(-H * 1.2, H * 1.2)
+ax1.set_xlim(sn[0], sn[-1])
+ax1.set_ylabel("Deviation from\ndemand [GWh]")
+ax1.set_title("(a) Use of the two-week demand relaxation over the year", loc="left", fontsize=10)
+ax1.xaxis.set_major_locator(mdates.MonthLocator())
+ax1.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+ax1.legend(loc="lower left", fontsize=8, frameon=False, ncol=2)
+ax1.grid(alpha=0.3)
+
+# ---------- (b) zoom: the full block with largest deviation ----------
+full = block.value_counts().loc[lambda s: s == B].index
+k = dev.abs().groupby(block).max().loc[full].idxmax()
+idx = block.index[block == k]
+hrs = np.arange(len(idx))
+cd, cs = cum_dem.loc[idx].values, cum_sup.loc[idx].values
+
+ax2.fill_between(hrs, cd - H, cd + H, color="tab:blue", alpha=0.12, lw=0,
+                 label=f"Feasible corridor (±{H:,.1f} GWh)")
+ax2.plot(hrs, cd, color="k", lw=1.2, ls="--", label="Cumulative demand")
+ax2.plot(hrs, cs, color="tab:blue", lw=1.8, label="Cumulative supply (production + paid storage)")
+ax1.axvspan(idx[0], idx[-1], color="tab:blue", alpha=0.15)   # mark zoom in panel (a)
+
+ax2.set_xlim(0, B)
+ax2.set_xticks(np.arange(0, B + 1, 24))
+ax2.set_xticklabels([f"{d}" for d in range(0, B // 24 + 1)])
+ax2.set_xlabel(f"Day within two-week period (starting {idx[0]:%d %b})")
+ax2.set_ylabel("Cumulative methanol [GWh]")
+ax2.set_title("(b) Example period: supply may run up to one week ahead of or behind demand, "
+              "but must match it at the end", loc="left", fontsize=10)
+ax2.legend(loc="upper left", fontsize=8, frameon=False)
+ax2.grid(alpha=0.3)
+
+fig.tight_layout()
+fig.savefig("MeOH_relaxation.png", dpi=300)
+fig.savefig("MeOH_relaxation.pdf")
+plt.show()
+
+print(f"Max behind demand: {dev.max():.2f} GWh ({dev.max()/H:.0%} of allowed)")
+print(f"Max ahead of demand: {-dev.min():.2f} GWh ({-dev.min()/H:.0%} of allowed)")
+print(f"Mean absolute deviation: {dev.abs().mean():.2f} GWh ({dev.abs().mean()/H:.0%} of allowed)")
+print(f"Blocks where the limit is reached: {(dev.abs().groupby(block).max() > 0.99*H).sum()}")
+
+
+
+
+
+
+
+
+
+
+
+free, bus = "MeOH_free_store", "MeOH"
+B, sn = 336, n.snapshots
+PAD = 24                                                                # hours shown before/after period
+
+E   = n.stores.at[free, "e_nom"]                                        # [MWh]
+e   = n.stores_t.e[free]
+dem = n.loads_t.p[n.loads.index[n.loads.bus == bus]].sum(axis=1)       # [MWh/h]
+dev = (E / 2 - e) / 1e3                                                 # [GWh] + behind / - ahead
+lim = E / 2 / 1e3
+block = pd.Series(np.arange(len(sn)) // B, index=sn)
+
+# actual flows [MWh/h]
+buf  = -n.links_t.p1["MeOH_free_discharge"] - n.links_t.p0["MeOH_free_charge"]   # + to demand / - refill
+paid = n.stores_t.p["MeOH_store"]                                                 # + discharge / - charge
+ports = [c[3:] for c in n.links.columns if c.startswith("bus") and c[3:].isdigit()]
+synth = pd.Series(0.0, index=sn)
+for i in ports:
+    for l in n.links.index[(n.links[f"bus{i}"] == bus) & ~n.links.index.str.contains("free")]:
+        synth += (-n.links_t[f"p{i}"][l]).clip(lower=0)
+
+# periods: furthest behind / furthest ahead (full two-week periods only)
+full = block.value_counts().loc[lambda s: s == B].index
+k_behind = dev.groupby(block).max().loc[full].idxmax()
+k_ahead  = dev.groupby(block).min().loc[full].idxmin()
+periods = {"behind": block.index[block == k_behind], "ahead": block.index[block == k_ahead]}
+
+C = {"synth": "tab:blue", "paid": "tab:purple", "behind": "tab:orange", "ahead": "tab:green"}
+YMAX = 2.5 * dem.max()                                                  # flow axis scaled to normal operation
+
+
+def window(idx):
+    """Period +/- PAD hours (clipped to the year) and x in days relative to period start."""
+    i0, i1 = sn.get_loc(idx[0]), sn.get_loc(idx[-1])
+    w = sn[max(i0 - PAD, 0): min(i1 + PAD, len(sn) - 1) + 1]
+    x = (w - idx[0]) / pd.Timedelta("1D")
+    return w, x
+
+
+def mark_period(ax, label_y=None):
+    """Grey out padding, draw start/end lines."""
+    ax.axvspan(-PAD / 24, 0, color="0.85", alpha=0.6, lw=0, zorder=0)
+    ax.axvspan(B / 24, B / 24 + PAD / 24, color="0.85", alpha=0.6, lw=0, zorder=0)
+    for x0, txt in [(0, "start"), (B / 24, "end")]:
+        ax.axvline(x0, color="k", lw=1.0, ls="-", zorder=4)
+        ax.text(x0, 1.01, txt, transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7.5)
+    ax.set_xlim(-PAD / 24, B / 24 + PAD / 24)
+    ax.set_xticks(range(0, B // 24 + 1, 2))
+
+
+def plot_flows(ax, idx, title):
+    w, x = window(idx)
+    bot = np.zeros(len(w))
+    for v, c in [(synth.loc[w], C["synth"]), (paid.loc[w].clip(lower=0), C["paid"]),
+                 (buf.loc[w].clip(lower=0), C["behind"])]:
+        ax.fill_between(x, bot, bot + v.values, step="post", color=c, alpha=0.7, lw=0, zorder=2)
+        bot += v.values
+    top = bot.copy()
+    bot = np.zeros(len(w))
+    for v, c in [(paid.loc[w].clip(upper=0), C["paid"]), (buf.loc[w].clip(upper=0), C["ahead"])]:
+        ax.fill_between(x, bot, bot + v.values, step="post", color=c, alpha=0.4, lw=0, hatch="///", zorder=2)
+        bot += v.values
+    ax.step(x, dem.loc[w].values, where="post", color="k", lw=1.1, ls="--", zorder=3)
+    ax.axhline(0, color="k", lw=0.6)
+    # mark spikes beyond the axis
+    for vals, y, mk, va in [(top, YMAX, "^", "top"), (bot, -YMAX, "v", "bottom")]:
+        for xi, vi in zip(np.asarray(x), vals):
+            if abs(vi) > YMAX:
+                ax.plot(xi, y * 0.97, marker=mk, color="crimson", ms=5, zorder=5)
+                ax.text(xi + 0.15, y * 0.97, f"{vi:,.0f}", fontsize=7, color="crimson", va=va)
+    ax.set_ylim(-YMAX, YMAX)
+    mark_period(ax)
+    ax.set_xlabel(f"Days from period start ({idx[0]:%d %b})")
+    ax.set_title(title, loc="left", fontweight="bold", pad=12)
+    ax.grid(alpha=0.3)
+
+
+def plot_dev(ax, idx, title):
+    w, x = window(idx)
+    d = dev.loc[w].values
+    ax.axhspan(-lim, lim, color="tab:blue", alpha=0.07, zorder=0)
+    ax.fill_between(x, d, where=d > 0, step="post", color=C["behind"], alpha=0.7, lw=0, zorder=2)
+    ax.fill_between(x, d, where=d < 0, step="post", color=C["ahead"], alpha=0.7, lw=0, zorder=2)
+    ax.step(x, d, where="post", color="k", lw=0.8, zorder=3)
+    ax.axhline(0, color="k", lw=0.8)
+    ax.plot([0, B / 24], [dev.loc[idx[0] - pd.Timedelta("1h")] if idx[0] != sn[0] else 0, 0],
+            ls="", marker="o", color="k", ms=5, zorder=5)
+    ax.set_ylim(-lim * 1.1, lim * 1.1)
+    mark_period(ax)
+    ax.set_xlabel(f"Days from period start ({idx[0]:%d %b})")
+    ax.set_title(title, loc="left", fontweight="bold", pad=12)
+    ax.grid(alpha=0.3)
+
+
+with plt.rc_context({"font.size": 9.5, "axes.titlesize": 10, "axes.labelsize": 9.5,
+                     "xtick.labelsize": 8.5, "ytick.labelsize": 8.5, "legend.fontsize": 8.5}):
+
+    fig = plt.figure(figsize=(8.0, 11.0))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1, 1.15, 1.15], hspace=0.95, wspace=0.12)
+    ax_a = fig.add_subplot(gs[0, :])
+    ax_b1 = fig.add_subplot(gs[1, 0]); ax_b2 = fig.add_subplot(gs[1, 1], sharey=ax_b1)
+    ax_c1 = fig.add_subplot(gs[2, 0]); ax_c2 = fig.add_subplot(gs[2, 1], sharey=ax_c1)
+
+    # ---------- (a) whole year ----------
+    ax_a.fill_between(sn, dev, where=dev > 0, color=C["behind"], alpha=0.7, lw=0)
+    ax_a.fill_between(sn, dev, where=dev < 0, color=C["ahead"], alpha=0.7, lw=0)
+    for key, lab in [("behind", "b1, c1"), ("ahead", "b2, c2")]:
+        idx = periods[key]
+        ax_a.axvspan(idx[0], idx[-1], color=C[key], alpha=0.15)
+        ax_a.text(idx[0] + (idx[-1] - idx[0]) / 2, 0.97, lab, transform=ax_a.get_xaxis_transform(),
+                  ha="center", va="top", fontsize=8, color="0.2")
+    ax_a.axhline(0, color="k", lw=0.8)
+    for t in sn[::B]:
+        ax_a.axvline(t, color="k", lw=0.3, alpha=0.25)
+    m = max(dev.abs().max() * 1.6, 0.05)
+    ax_a.set_ylim(-m, m)
+    ax_a.set_xlim(sn[0], sn[-1])
+    ax_a.set_ylabel("Deviation from\ndemand [GWh]")
+    ax_a.set_title("(a) Use of the free buffer over the year", loc="left", fontweight="bold")
+    ax_a.xaxis.set_major_locator(mdates.MonthLocator())
+    ax_a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax_a.text(0.995, 0.04,
+              f"Allowed: ±{lim:.1f} GWh (one week of demand)   |   "
+              f"max behind {dev.max():.2f} GWh ({dev.max()/lim:.0%})   |   "
+              f"max ahead {-dev.min():.2f} GWh ({-dev.min()/lim:.0%})",
+              transform=ax_a.transAxes, ha="right", va="bottom", fontsize=8,
+              bbox=dict(boxstyle="round", fc="white", ec="0.8"))
+    ax_a.legend(handles=[Patch(color=C["behind"], alpha=0.7, label="Behind demand (buffer covers demand)"),
+                         Patch(color=C["ahead"], alpha=0.7, label="Ahead of demand (production stored in buffer)")],
+                loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False)
+    ax_a.grid(alpha=0.3)
+
+    # ---------- (b) flows ----------
+    plot_flows(ax_b1, periods["behind"], "(b1) Furthest behind demand")
+    plot_flows(ax_b2, periods["ahead"],  "(b2) Furthest ahead of demand")
+    ax_b1.set_ylabel("Methanol flow [MWh/h]\n(+ supply / − charging)")
+    plt.setp(ax_b2.get_yticklabels(), visible=False)
+    fig.legend(handles=[Patch(color=C["synth"], alpha=0.7, label="Methanol synthesis"),
+                        Patch(color=C["paid"], alpha=0.7, label="Paid storage (discharge)"),
+                        Patch(color=C["behind"], alpha=0.7, label="Free buffer (discharge)"),
+                        Patch(fc=C["paid"], alpha=0.4, hatch="///", label="Paid storage (charge)"),
+                        Patch(fc=C["ahead"], alpha=0.4, hatch="///", label="Free buffer (refill)"),
+                        Line2D([], [], color="k", ls="--", lw=1.1, label="Methanol demand"),
+                        Patch(color="0.85", alpha=0.6, label="Outside the two-week period"),
+                        Line2D([], [], marker="^", color="crimson", ls="", ms=5, label="Off-scale value [MWh/h]")],
+               loc="upper center", bbox_to_anchor=(0.5, ax_b1.get_position().y0 - 0.045),
+               ncol=3, frameon=False)
+
+    # ---------- (c) accumulated deviation ----------
+    plot_dev(ax_c1, periods["behind"], "(c1) Accumulated deviation")
+    plot_dev(ax_c2, periods["ahead"],  "(c2) Accumulated deviation")
+    ax_c1.set_ylabel("Deviation from\ndemand [GWh]")
+    plt.setp(ax_c2.get_yticklabels(), visible=False)
+    fig.legend(handles=[Patch(color=C["behind"], alpha=0.7, label="Behind demand"),
+                        Patch(color=C["ahead"], alpha=0.7, label="Ahead of demand"),
+                        Patch(color="tab:blue", alpha=0.07, label=f"Allowed range (±{lim:.1f} GWh)"),
+                        Line2D([], [], marker="o", color="k", ls="", ms=5, label="Zero at period start and end")],
+               loc="upper center", bbox_to_anchor=(0.5, ax_c1.get_position().y0 - 0.045),
+               ncol=4, frameon=False)
+
+    fig.align_ylabels([ax_a, ax_b1, ax_c1])
+    fig.savefig("MeOH_relaxation.png", dpi=300, bbox_inches="tight")
+    fig.savefig("MeOH_relaxation.pdf", bbox_inches="tight")
+    plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from matplotlib.lines import Line2D
+# ===================== settings =====================
+free, paid_name, bus = "MeOH_free_store", "MeOH_store", "MeOH"
+B   = 336            # period length [h]
+PAD = 24             # hours shown before/after the period
+RES = "6h"           # resampling of flows in panels (b)
+
+sn = n.snapshots
+
+# ===================== data =====================
+E   = n.stores.at[free, "e_nom"]                                        # buffer capacity [MWh]
+e   = n.stores_t.e[free]                                                # buffer level [MWh]
+dem = n.loads_t.p[n.loads.index[n.loads.bus == bus]].sum(axis=1)       # methanol demand [MWh/h]
+dev = (E / 2 - e) / 1e3                                                 # [GWh]  + behind / - ahead of demand
+lim = E / 2 / 1e3                                                       # allowed deviation [GWh]
+block = pd.Series(np.arange(len(sn)) // B, index=sn)
+
+# actual flows on the methanol bus [MWh/h]
+buf  = -n.links_t.p1["MeOH_free_discharge"] - n.links_t.p0["MeOH_free_charge"]   # + to demand / - refill
+paid = n.stores_t.p[paid_name]                                                    # + discharge / - charge
+ports = [c[3:] for c in n.links.columns if c.startswith("bus") and c[3:].isdigit()]
+synth = pd.Series(0.0, index=sn)
+for i in ports:
+    for l in n.links.index[(n.links[f"bus{i}"] == bus) & ~n.links.index.str.contains("free")]:
+        synth += (-n.links_t[f"p{i}"][l]).clip(lower=0)                # delivered to the methanol bus
+
+# periods: furthest behind / furthest ahead (full two-week periods only)
+full = block.value_counts().loc[lambda s: s == B].index
+k_behind = dev.groupby(block).max().loc[full].idxmax()
+k_ahead  = dev.groupby(block).min().loc[full].idxmin()
+periods = {"behind": block.index[block == k_behind], "ahead": block.index[block == k_ahead]}
+
+C = {"synth": "tab:blue", "paid": "tab:purple", "behind": "tab:orange", "ahead": "tab:green"}
+YMAX = 1.5 * dem.max()                                                  # flow axis limit [MWh/h]
+
+
+# ===================== helpers =====================
+def window(idx):
+    """Period +/- PAD hours (clipped to the year) and x in days relative to period start."""
+    i0, i1 = sn.get_loc(idx[0]), sn.get_loc(idx[-1])
+    w = sn[max(i0 - PAD, 0): min(i1 + PAD, len(sn) - 1) + 1]
+    x = (w - idx[0]) / pd.Timedelta("1D")
+    return w, x
+
+
+def resample(s, w, idx):
+    """Mean over RES blocks within window w, aligned to period start; x in days incl. closing edge."""
+    r = s.loc[w].resample(RES, origin=idx[0]).mean()
+    x = (r.index - idx[0]) / pd.Timedelta("1D")
+    x = np.append(x, x[-1] + pd.Timedelta(RES) / pd.Timedelta("1D"))
+    return x, np.append(r.values, r.values[-1])
+
+
+def mark_period(ax):
+    """Grey padding outside the period, start/end lines."""
+    ax.axvspan(-PAD / 24, 0, color="0.85", alpha=0.6, lw=0, zorder=0)
+    ax.axvspan(B / 24, B / 24 + PAD / 24, color="0.85", alpha=0.6, lw=0, zorder=0)
+    for x0, txt in [(0, "start"), (B / 24, "end")]:
+        ax.axvline(x0, color="k", lw=1.0, zorder=4)
+        ax.text(x0, 1.01, txt, transform=ax.get_xaxis_transform(),
+                ha="center", va="bottom", fontsize=7.5)
+    ax.set_xlim(-PAD / 24, B / 24 + PAD / 24)
+    ax.set_xticks(range(0, B // 24 + 1, 2))
+
+
+def plot_flows(ax, idx, title):
+    w, _ = window(idx)
+    pos = [(synth, C["synth"]), (paid.clip(lower=0), C["paid"]), (buf.clip(lower=0), C["behind"])]
+    neg = [(paid.clip(upper=0), C["paid"]), (buf.clip(upper=0), C["ahead"])]
+
+    x, _ = resample(synth, w, idx)
+    bot = np.zeros(len(x))
+    for s, c in pos:
+        _, v = resample(s, w, idx)
+        ax.fill_between(x, bot, bot + v, step="post", color=c, alpha=0.7, lw=0, zorder=2)
+        bot += v
+    top = bot.copy()
+    bot = np.zeros(len(x))
+    for s, c in neg:
+        _, v = resample(s, w, idx)
+        ax.fill_between(x, bot, bot + v, step="post", color=c, alpha=0.4, lw=0, hatch="///", zorder=2)
+        bot += v
+    _, d = resample(dem, w, idx)
+    ax.step(x, d, where="post", color="k", lw=1.1, ls="--", zorder=3)
+    ax.axhline(0, color="k", lw=0.6)
+
+    # flag blocks beyond the axis
+    half = pd.Timedelta(RES) / pd.Timedelta("1D") / 2
+    for vals, y, mk, va in [(top[:-1], YMAX, "^", "top"), (bot[:-1], -YMAX, "v", "bottom")]:
+        for xi, vi in zip(x[:-1], vals):
+            if abs(vi) > YMAX:
+                ax.plot(xi + half, y * 0.97, marker=mk, color="crimson", ms=5, zorder=5)
+                ax.text(xi + half + 0.2, y * 0.97, f"{vi:,.0f}", fontsize=7, color="crimson", va=va)
+
+    ax.set_ylim(-YMAX, YMAX)
+    mark_period(ax)
+    ax.set_xlabel(f"Days from period start ({idx[0]:%d %b})")
+    ax.set_title(title, loc="left", fontweight="bold", pad=12)
+    ax.grid(alpha=0.3)
+
+
+def plot_dev(ax, idx, title):
+    w, x = window(idx)
+    d = dev.loc[w].values
+    ax.axhspan(-lim, lim, color="tab:blue", alpha=0.07, zorder=0)
+    ax.fill_between(x, d, where=d > 0, step="post", color=C["behind"], alpha=0.7, lw=0, zorder=2)
+    ax.fill_between(x, d, where=d < 0, step="post", color=C["ahead"], alpha=0.7, lw=0, zorder=2)
+    ax.step(x, d, where="post", color="k", lw=0.8, zorder=3)
+    ax.axhline(0, color="k", lw=0.8)
+    ax.plot([0, B / 24], [0, 0], ls="", marker="o", color="k", ms=5, zorder=5)
+    ax.set_ylim(-lim * 1.1, lim * 1.1)
+    mark_period(ax)
+    ax.set_xlabel(f"Days from period start ({idx[0]:%d %b})")
+    ax.set_title(title, loc="left", fontweight="bold", pad=12)
+    ax.grid(alpha=0.3)
+
+
+# ===================== figure =====================
+with plt.rc_context({"font.size": 9.5, "axes.titlesize": 10, "axes.labelsize": 9.5,
+                     "xtick.labelsize": 8.5, "ytick.labelsize": 8.5, "legend.fontsize": 8.5}):
+
+    fig = plt.figure(figsize=(8.0, 11.0))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1, 1.15, 1.15], hspace=0.95, wspace=0.12)
+    ax_a  = fig.add_subplot(gs[0, :])
+    ax_b1 = fig.add_subplot(gs[1, 0]); ax_b2 = fig.add_subplot(gs[1, 1], sharey=ax_b1)
+    ax_c1 = fig.add_subplot(gs[2, 0]); ax_c2 = fig.add_subplot(gs[2, 1], sharey=ax_c1)
+
+    # ---------- (a) whole year ----------
+    ax_a.fill_between(sn, dev, where=dev > 0, color=C["behind"], alpha=0.7, lw=0)
+    ax_a.fill_between(sn, dev, where=dev < 0, color=C["ahead"], alpha=0.7, lw=0)
+    for key, lab in [("behind", "b1, c1"), ("ahead", "b2, c2")]:
+        idx = periods[key]
+        ax_a.axvspan(idx[0], idx[-1], color=C[key], alpha=0.15)
+        ax_a.text(idx[0] + (idx[-1] - idx[0]) / 2, 0.97, lab, transform=ax_a.get_xaxis_transform(),
+                  ha="center", va="top", fontsize=8, color="0.2")
+    ax_a.axhline(0, color="k", lw=0.8)
+    for t in sn[::B]:
+        ax_a.axvline(t, color="k", lw=0.3, alpha=0.25)
+    m = max(dev.abs().max() * 1.6, 0.05)
+    ax_a.set_ylim(-m, m)
+    ax_a.set_xlim(sn[0], sn[-1])
+    ax_a.set_ylabel("Deviation from\ndemand [GWh]")
+    ax_a.set_title("(a) Use of the free buffer over the year", loc="left", fontweight="bold")
+    ax_a.xaxis.set_major_locator(mdates.MonthLocator())
+    ax_a.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax_a.text(0.995, 0.04,
+              f"Allowed: ±{lim:.1f} GWh (one week of demand)   |   "
+              f"max behind {dev.max():.2f} GWh ({dev.max()/lim:.0%})   |   "
+              f"max ahead {-dev.min():.2f} GWh ({-dev.min()/lim:.0%})",
+              transform=ax_a.transAxes, ha="right", va="bottom", fontsize=8,
+              bbox=dict(boxstyle="round", fc="white", ec="0.8"))
+    ax_a.legend(handles=[Patch(color=C["behind"], alpha=0.7, label="Behind demand (buffer covers demand)"),
+                         Patch(color=C["ahead"], alpha=0.7, label="Ahead of demand (production stored in buffer)")],
+                loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False)
+    ax_a.grid(alpha=0.3)
+
+    # ---------- (b) flows, 6-hourly ----------
+    plot_flows(ax_b1, periods["behind"], "(b1) Furthest behind demand")
+    plot_flows(ax_b2, periods["ahead"],  "(b2) Furthest ahead of demand")
+    ax_b1.set_ylabel("Methanol flow [MWh/h, 6-h mean]\n(+ supply / − charging)")
+    plt.setp(ax_b2.get_yticklabels(), visible=False)
+    fig.legend(handles=[Patch(color=C["synth"], alpha=0.7, label="Methanol synthesis"),
+                        Patch(color=C["paid"], alpha=0.7, label="Paid storage (discharge)"),
+                        Patch(color=C["behind"], alpha=0.7, label="Free buffer (discharge)"),
+                        Patch(fc=C["paid"], alpha=0.4, hatch="///", label="Paid storage (charge)"),
+                        Patch(fc=C["ahead"], alpha=0.4, hatch="///", label="Free buffer (refill)"),
+                        Line2D([], [], color="k", ls="--", lw=1.1, label="Methanol demand"),
+                        Patch(color="0.85", alpha=0.6, label="Outside the two-week period"),
+                        Line2D([], [], marker="^", color="crimson", ls="", ms=5,
+                               label="Off-scale 6-h mean [MWh/h]")],
+               loc="upper center", bbox_to_anchor=(0.5, ax_b1.get_position().y0 - 0.045),
+               ncol=3, frameon=False)
+
+    # ---------- (c) accumulated deviation, hourly ----------
+    plot_dev(ax_c1, periods["behind"], "(c1) Accumulated deviation")
+    plot_dev(ax_c2, periods["ahead"],  "(c2) Accumulated deviation")
+    ax_c1.set_ylabel("Deviation from\ndemand [GWh]")
+    plt.setp(ax_c2.get_yticklabels(), visible=False)
+    fig.legend(handles=[Patch(color=C["behind"], alpha=0.7, label="Behind demand"),
+                        Patch(color=C["ahead"], alpha=0.7, label="Ahead of demand"),
+                        Patch(color="tab:blue", alpha=0.07, label=f"Allowed range (±{lim:.1f} GWh)"),
+                        Line2D([], [], marker="o", color="k", ls="", ms=5,
+                               label="Zero at period start and end")],
+               loc="upper center", bbox_to_anchor=(0.5, ax_c1.get_position().y0 - 0.045),
+               ncol=4, frameon=False)
+
+    fig.align_ylabels([ax_a, ax_b1, ax_c1])
+    fig.savefig("MeOH_relaxation.png", dpi=300, bbox_inches="tight")
+    fig.savefig("MeOH_relaxation.pdf", bbox_inches="tight")
+    plt.show()
+
+print(f"Furthest behind: period from {periods['behind'][0]:%d %b}, {dev.max():.2f} GWh ({dev.max()/lim:.0%})")
+print(f"Furthest ahead:  period from {periods['ahead'][0]:%d %b}, {-dev.min():.2f} GWh ({-dev.min()/lim:.0%})")
+
+
+
+
+
+
+
+from matplotlib.lines import Line2D
+
+# ===================== settings =====================
+free, paid_name, bus = "MeOH_free_store", "MeOH_store", "MeOH"
+B    = 336           # period length [h]
+PAD  = 24            # hours shown before/after the period
+RES  = "6h"          # resampling of flows
+YMAX = None          # flow axis limit [MWh/h]; None = automatic (nothing off-scale)
+
+sn = n.snapshots
+STYLE = {"font.size": 10, "axes.titlesize": 11, "axes.labelsize": 10,
+         "xtick.labelsize": 9, "ytick.labelsize": 9, "legend.fontsize": 9}
+
+# ===================== data =====================
+E   = n.stores.at[free, "e_nom"]                                        # buffer capacity [MWh]
+e   = n.stores_t.e[free]                                                # buffer level [MWh]
+dem = n.loads_t.p[n.loads.index[n.loads.bus == bus]].sum(axis=1)       # demand [MWh/h]
+dev = E / 2 - e                                                         # [MWh]  + behind / - ahead
+lim = E / 2                                                             # allowed deviation [MWh]
+block = pd.Series(np.arange(len(sn)) // B, index=sn)
+
+buf  = -n.links_t.p1["MeOH_free_discharge"] - n.links_t.p0["MeOH_free_charge"]   # + to demand / - refill
+paid = n.stores_t.p[paid_name]                                                    # + discharge / - charge
+ports = [c[3:] for c in n.links.columns if c.startswith("bus") and c[3:].isdigit()]
+synth = pd.Series(0.0, index=sn)
+for i in ports:
+    for l in n.links.index[(n.links[f"bus{i}"] == bus) & ~n.links.index.str.contains("free")]:
+        synth += (-n.links_t[f"p{i}"][l]).clip(lower=0)
+
+full = block.value_counts().loc[lambda s: s == B].index
+periods = {"behind": block.index[block == dev.groupby(block).max().loc[full].idxmax()],
+           "ahead":  block.index[block == dev.groupby(block).min().loc[full].idxmin()]}
+
+C = {"synth": "tab:blue", "paid": "tab:purple", "behind": "tab:orange", "ahead": "tab:green"}
+POS = [(synth, C["synth"]), (paid.clip(lower=0), C["paid"]), (buf.clip(lower=0), C["behind"])]
+NEG = [(paid.clip(upper=0), C["paid"]), (buf.clip(upper=0), C["ahead"])]
+
+
+# ===================== helpers =====================
+def window(idx):
+    i0, i1 = sn.get_loc(idx[0]), sn.get_loc(idx[-1])
+    w = sn[max(i0 - PAD, 0): min(i1 + PAD, len(sn) - 1) + 1]
+    return w, (w - idx[0]) / pd.Timedelta("1D")
+
+
+def resample(s, w, idx):
+    r = s.loc[w].resample(RES, origin=idx[0]).mean()
+    x = (r.index - idx[0]) / pd.Timedelta("1D")
+    x = np.append(x, x[-1] + pd.Timedelta(RES) / pd.Timedelta("1D"))
+    return x, np.append(r.values, r.values[-1])
+
+
+def stacks(idx):
+    w, _ = window(idx)
+    x, _ = resample(synth, w, idx)
+    top = sum(resample(s, w, idx)[1] for s, _ in POS)
+    bot = sum(resample(s, w, idx)[1] for s, _ in NEG)
+    return x, top, bot
+
+
+if YMAX is None:
+    YMAX = 1.1 * max(max(np.abs(stacks(i)[1]).max(), np.abs(stacks(i)[2]).max()) for i in periods.values())
+
+
+def mark_period(ax):
+    ax.axvspan(-PAD / 24, 0, color="0.85", alpha=0.6, lw=0, zorder=0)
+    ax.axvspan(B / 24, B / 24 + PAD / 24, color="0.85", alpha=0.6, lw=0, zorder=0)
+    for x0, txt in [(0, "start"), (B / 24, "end")]:
+        ax.axvline(x0, color="k", lw=1.0, zorder=4)
+        ax.text(x0, 1.01, txt, transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=8.5)
+    ax.set_xlim(-PAD / 24, B / 24 + PAD / 24)
+    ax.set_xticks(range(0, B // 24 + 1, 2))
+
+
+def plot_flows(ax, idx, title):
+    w, _ = window(idx)
+    x, _ = resample(synth, w, idx)
+    bot = np.zeros(len(x))
+    for s, c in POS:
+        _, v = resample(s, w, idx)
+        ax.fill_between(x, bot, bot + v, step="post", color=c, alpha=0.75, lw=0, zorder=2)
+        bot += v
+    top = bot.copy()
+    bot = np.zeros(len(x))
+    for s, c in NEG:
+        _, v = resample(s, w, idx)
+        ax.fill_between(x, bot, bot + v, step="post", color=c, alpha=0.45, lw=0, hatch="///", zorder=2)
+        bot += v
+    _, d = resample(dem, w, idx)
+    ax.step(x, d, where="post", color="k", lw=1.3, ls="--", zorder=3)
+    ax.axhline(0, color="k", lw=0.6)
+
+    # only if YMAX was set manually: label off-scale blocks clearly
+    half = pd.Timedelta(RES) / pd.Timedelta("1D") / 2
+    for vals, sign in [(top[:-1], 1), (bot[:-1], -1)]:
+        for xi, vi in zip(x[:-1], vals):
+            if abs(vi) > YMAX:
+                ax.annotate(f"{vi:,.0f} MWh/h", xy=(xi + half, sign * YMAX),
+                            xytext=(xi + half, sign * YMAX * 0.78), ha="center",
+                            va="top" if sign > 0 else "bottom", fontsize=8.5,
+                            arrowprops=dict(arrowstyle="->", lw=1, color="0.2"),
+                            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.5"), zorder=6)
+
+    ax.set_ylim(-YMAX, YMAX)
+    mark_period(ax)
+    ax.set_xlabel(f"Days from period start ({idx[0]:%d %b})")
+    ax.set_title(title, loc="left", fontweight="bold", pad=14)
+    ax.grid(alpha=0.3)
+
+
+def plot_dev(ax, idx, title):
+    w, x = window(idx)
+    d = dev.loc[w].values
+    ax.axhspan(-lim, lim, color="tab:blue", alpha=0.07, zorder=0)
+    ax.fill_between(x, d, where=d > 0, step="post", color=C["behind"], alpha=0.75, lw=0, zorder=2)
+    ax.fill_between(x, d, where=d < 0, step="post", color=C["ahead"], alpha=0.75, lw=0, zorder=2)
+    ax.step(x, d, where="post", color="k", lw=0.9, zorder=3)
+    ax.axhline(0, color="k", lw=0.8)
+    ax.plot([0, B / 24], [0, 0], ls="", marker="o", color="k", ms=6, zorder=5)
+    ax.set_ylim(-lim * 1.1, lim * 1.1)
+    mark_period(ax)
+    ax.set_xlabel(f"Days from period start ({idx[0]:%d %b})")
+    ax.set_title(title, loc="left", fontweight="bold", pad=14)
+    ax.grid(alpha=0.3)
+
+
+# ===================== Figure 1: whole year =====================
+with plt.rc_context(STYLE):
+    fig1, ax = plt.subplots(figsize=(8.0, 3.5))
+    ax.fill_between(sn, dev, where=dev > 0, color=C["behind"], alpha=0.75, lw=0)
+    ax.fill_between(sn, dev, where=dev < 0, color=C["ahead"], alpha=0.75, lw=0)
+    for key, lab in [("behind", "Behind"), ("ahead", "Ahead")]:
+        idx = periods[key]
+        ax.axvspan(idx[0], idx[-1], color=C[key], alpha=0.15)
+        ax.text(idx[0] + (idx[-1] - idx[0]) / 2, 0.97, lab, transform=ax.get_xaxis_transform(),
+                ha="center", va="top", fontsize=9, fontweight="bold", color="0.2")
+    ax.axhline(0, color="k", lw=0.8)
+    for t in sn[::B]:
+        ax.axvline(t, color="k", lw=0.3, alpha=0.25)
+    m = max(dev.abs().max() * 1.6, 1)
+    ax.set_ylim(-m, m)
+    ax.set_xlim(sn[0], sn[-1])
+    ax.set_ylabel("Deviation from demand [MWh]")
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax.text(0.995, 0.04,
+            f"Allowed: ±{lim:,.0f} MWh (one week of demand)  |  "
+            f"max behind {dev.max():,.0f} MWh ({dev.max()/lim:.0%})  |  "
+            f"max ahead {-dev.min():,.0f} MWh ({-dev.min()/lim:.0%})",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5,
+            bbox=dict(boxstyle="round", fc="white", ec="0.8"))
+    ax.legend(handles=[Patch(color=C["behind"], alpha=0.75, label="Behind demand (buffer covers demand)"),
+                       Patch(color=C["ahead"], alpha=0.75, label="Ahead of demand (production stored in buffer)"),
+                       Patch(color="0.6", alpha=0.3, label="Periods shown in detail")],
+              loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False)
+    ax.grid(alpha=0.3)
+    fig1.savefig("MeOH_relaxation_year.png", dpi=300, bbox_inches="tight")
+    fig1.savefig("MeOH_relaxation_year.pdf", bbox_inches="tight")
+    plt.show()
+
+
+# ===================== Figure 2: two periods in detail =====================
+with plt.rc_context(STYLE):
+    fig2 = plt.figure(figsize=(8.0, 10.5))
+    gs = fig2.add_gridspec(2, 2, hspace=0.55, wspace=0.1)
+    ax_a = fig2.add_subplot(gs[0, 0]); ax_b = fig2.add_subplot(gs[0, 1], sharey=ax_a)
+    ax_c = fig2.add_subplot(gs[1, 0]); ax_d = fig2.add_subplot(gs[1, 1], sharey=ax_c)
+
+    plot_flows(ax_a, periods["behind"], "(a) Behind demand: flows")
+    plot_flows(ax_b, periods["ahead"],  "(b) Ahead of demand: flows")
+    plot_dev(ax_c, periods["behind"],   "(c) Behind demand: deviation")
+    plot_dev(ax_d, periods["ahead"],    "(d) Ahead of demand: deviation")
+
+    ax_a.set_ylabel("Methanol flow [MWh/h, 6-h mean]\n(+ supply / − charging)")
+    ax_c.set_ylabel("Deviation from demand [MWh]")
+    plt.setp(ax_b.get_yticklabels(), visible=False)
+    plt.setp(ax_d.get_yticklabels(), visible=False)
+
+    fig2.legend(handles=[Patch(color=C["synth"], alpha=0.75, label="Methanol synthesis"),
+                         Patch(color=C["paid"], alpha=0.75, label="Paid storage (discharge)"),
+                         Patch(color=C["behind"], alpha=0.75, label="Free buffer (discharge)"),
+                         Patch(fc=C["paid"], alpha=0.45, hatch="///", label="Paid storage (charge)"),
+                         Patch(fc=C["ahead"], alpha=0.45, hatch="///", label="Free buffer (refill)"),
+                         Line2D([], [], color="k", ls="--", lw=1.3, label="Methanol demand")],
+                loc="upper center", bbox_to_anchor=(0.5, ax_a.get_position().y0 - 0.04),
+                ncol=3, frameon=False)
+    fig2.legend(handles=[Patch(color=C["behind"], alpha=0.75, label="Behind demand"),
+                         Patch(color=C["ahead"], alpha=0.75, label="Ahead of demand"),
+                         Patch(color="tab:blue", alpha=0.07, label=f"Allowed range (±{lim:,.0f} MWh)"),
+                         Patch(color="0.85", alpha=0.6, label="Outside the two-week period"),
+                         Line2D([], [], marker="o", color="k", ls="", ms=6, label="Zero at period start and end")],
+                loc="upper center", bbox_to_anchor=(0.5, ax_c.get_position().y0 - 0.04),
+                ncol=3, frameon=False)
+
+    fig2.align_ylabels([ax_a, ax_c])
+    fig2.savefig("MeOH_relaxation_periods.png", dpi=300, bbox_inches="tight")
+    fig2.savefig("MeOH_relaxation_periods.pdf", bbox_inches="tight")
+    plt.show()
+
+print(f"Behind: period from {periods['behind'][0]:%d %b}, {dev.max():,.0f} MWh ({dev.max()/lim:.0%})")
+print(f"Ahead:  period from {periods['ahead'][0]:%d %b}, {-dev.min():,.0f} MWh ({-dev.min()/lim:.0%})")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from matplotlib.lines import Line2D
+
+# ===================== settings =====================
+free, paid_name, bus = "MeOH_free_store", "MeOH_store", "MeOH"
+B    = 336           # period length [h]
+PAD  = 24            # hours shown before/after the period
+RES  = "6h"          # resampling of flows
+YMAX = None          # flow axis limit [MWh/h]; None = automatic (nothing off-scale)
+
+sn = n.snapshots
+STYLE = {"figure.dpi": 150,
+         "font.size": 10, "axes.titlesize": 11, "axes.labelsize": 10,
+         "xtick.labelsize": 9, "ytick.labelsize": 9, "legend.fontsize": 9}
+
+# ===================== data =====================
+E   = n.stores.at[free, "e_nom"]                                        # buffer capacity [MWh]
+e   = n.stores_t.e[free]                                                # buffer level [MWh]
+dem = n.loads_t.p[n.loads.index[n.loads.bus == bus]].sum(axis=1)       # demand [MWh/h]
+dev = e - E / 2                                                         # [MWh]  + ahead / - behind demand
+lim = E / 2                                                             # allowed deviation [MWh]
+block = pd.Series(np.arange(len(sn)) // B, index=sn)
+
+buf  = -n.links_t.p1["MeOH_free_discharge"] - n.links_t.p0["MeOH_free_charge"]   # + to demand / - refill
+paid = n.stores_t.p[paid_name]                                                    # + discharge / - charge
+ports = [c[3:] for c in n.links.columns if c.startswith("bus") and c[3:].isdigit()]
+synth = pd.Series(0.0, index=sn)
+for i in ports:
+    for l in n.links.index[(n.links[f"bus{i}"] == bus) & ~n.links.index.str.contains("free")]:
+        synth += (-n.links_t[f"p{i}"][l]).clip(lower=0)
+
+full = block.value_counts().loc[lambda s: s == B].index
+periods = {"behind": block.index[block == dev.groupby(block).min().loc[full].idxmin()],
+           "ahead":  block.index[block == dev.groupby(block).max().loc[full].idxmax()]}
+
+C = {"synth": "tab:blue", "paid": "tab:purple", "behind": "tab:orange", "ahead": "tab:green"}
+POS = [(synth, C["synth"]), (paid.clip(lower=0), C["paid"]), (buf.clip(lower=0), C["behind"])]
+NEG = [(paid.clip(upper=0), C["paid"]), (buf.clip(upper=0), C["ahead"])]
+
+
+LBL_BEHIND = "Supply behind demand"
+LBL_AHEAD  = "Supply ahead of demand"
+
+
+# ===================== helpers =====================
+def window(idx):
+    i0, i1 = sn.get_loc(idx[0]), sn.get_loc(idx[-1])
+    w = sn[max(i0 - PAD, 0): min(i1 + PAD, len(sn) - 1) + 1]
+    return w, (w - idx[0]) / pd.Timedelta("1D")
+
+
+def resample(s, w, idx):
+    r = s.loc[w].resample(RES, origin=idx[0]).mean()
+    x = (r.index - idx[0]) / pd.Timedelta("1D")
+    x = np.append(x, x[-1] + pd.Timedelta(RES) / pd.Timedelta("1D"))
+    return x, np.append(r.values, r.values[-1])
+
+
+def stacks(idx):
+    w, _ = window(idx)
+    top = sum(resample(s, w, idx)[1] for s, _ in POS)
+    bot = sum(resample(s, w, idx)[1] for s, _ in NEG)
+    return top, bot
+
+
+if YMAX is None:
+    YMAX = 1.1 * max(max(np.abs(t).max(), np.abs(b).max()) for t, b in map(stacks, periods.values()))
+
+
+def mark_period(ax):
+    ax.axvspan(-PAD / 24, 0, color="0.85", alpha=0.6, lw=0, zorder=0)
+    ax.axvspan(B / 24, B / 24 + PAD / 24, color="0.85", alpha=0.6, lw=0, zorder=0)
+    for x0, txt in [(0, "start"), (B / 24, "end")]:
+        ax.axvline(x0, color="k", lw=1.0, zorder=4)
+        ax.text(x0, 1.01, txt, transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=8.5)
+    ax.set_xlim(-PAD / 24, B / 24 + PAD / 24)
+    ax.set_xticks(range(0, B // 24 + 1, 2))
+
+
+def plot_flows(ax, idx, title):
+    w, _ = window(idx)
+    x, _ = resample(synth, w, idx)
+    bot = np.zeros(len(x))
+    for s, c in POS:
+        _, v = resample(s, w, idx)
+        ax.fill_between(x, bot, bot + v, step="post", color=c, alpha=0.75, lw=0, zorder=2)
+        bot += v
+    top = bot.copy()
+    bot = np.zeros(len(x))
+    for s, c in NEG:
+        _, v = resample(s, w, idx)
+        ax.fill_between(x, bot, bot + v, step="post", color=c, alpha=0.45, lw=0, hatch="///", zorder=2)
+        bot += v
+    _, d = resample(dem, w, idx)
+    ax.step(x, d, where="post", color="k", lw=1.3, ls="--", zorder=3)
+    ax.axhline(0, color="k", lw=0.6)
+
+    # only if YMAX was set manually: label off-scale blocks clearly
+    half = pd.Timedelta(RES) / pd.Timedelta("1D") / 2
+    for vals, sign in [(top[:-1], 1), (bot[:-1], -1)]:
+        for xi, vi in zip(x[:-1], vals):
+            if abs(vi) > YMAX:
+                ax.annotate(f"{vi:,.0f} MWh/h", xy=(xi + half, sign * YMAX),
+                            xytext=(xi + half, sign * YMAX * 0.78), ha="center",
+                            va="top" if sign > 0 else "bottom", fontsize=8.5,
+                            arrowprops=dict(arrowstyle="->", lw=1, color="0.2"),
+                            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="0.5"), zorder=6)
+
+    ax.set_ylim(-YMAX, YMAX)
+    mark_period(ax)
+    ax.set_xlabel(f"Days from period start ({idx[0]:%d %b})")
+    ax.set_title(title, loc="left", fontweight="bold", pad=14)
+    ax.grid(alpha=0.3)
+
+
+def plot_dev(ax, idx, title):
+    w, x = window(idx)
+    d = dev.loc[w].values
+    ax.axhspan(-lim, lim, color="tab:blue", alpha=0.07, zorder=0)
+    ax.fill_between(x, d, where=d > 0, step="post", interpolate=True,
+                    color=C["ahead"], alpha=0.75, lw=0, zorder=2)
+    ax.fill_between(x, d, where=d < 0, step="post", interpolate=True,
+                    color=C["behind"], alpha=0.75, lw=0, zorder=2)
+    ax.step(x, d, where="post", color="k", lw=0.9, zorder=3)
+    ax.axhline(0, color="k", lw=0.8)
+    ax.plot([0, B / 24], [0, 0], ls="", marker="o", color="k", ms=6, zorder=5)
+    ax.set_ylim(-lim * 1.1, lim * 1.1)
+    mark_period(ax)
+    ax.set_xlabel(f"Days from period start ({idx[0]:%d %b})")
+    ax.set_title(title, loc="left", fontweight="bold", pad=14)
+    ax.grid(alpha=0.3)
+
+
+# ===================== Figure 1: whole year =====================
+with plt.rc_context(STYLE):
+    fig1, ax = plt.subplots(figsize=(8.0, 3.5))
+    ax.fill_between(sn, dev, where=dev > 0, interpolate=True, color=C["ahead"], alpha=0.75, lw=0)
+    ax.fill_between(sn, dev, where=dev < 0, interpolate=True, color=C["behind"], alpha=0.75, lw=0)
+    for key, lab in [("behind", "Behind"), ("ahead", "Ahead")]:
+        idx = periods[key]
+        ax.axvspan(idx[0], idx[-1], color=C[key], alpha=0.15)
+        ax.text(idx[0] + (idx[-1] - idx[0]) / 2, 0.97, lab, transform=ax.get_xaxis_transform(),
+                ha="center", va="top", fontsize=9, fontweight="bold", color="0.2")
+    ax.axhline(0, color="k", lw=0.8)
+    for t in sn[::B]:
+        ax.axvline(t, color="k", lw=0.3, alpha=0.25)
+    m = max(dev.abs().max() * 1.6, 1)
+    ax.set_ylim(-m, m)
+    ax.set_xlim(sn[0], sn[-1])
+    ax.set_ylabel("Supply − demand\n(cumulative) [MWh]")
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax.text(0.995, 0.04,
+            f"Allowed: ±{lim:,.0f} MWh (one week of demand)  |  "
+            f"max ahead {dev.max():,.0f} MWh ({dev.max()/lim:.0%})  |  "
+            f"max behind {-dev.min():,.0f} MWh ({-dev.min()/lim:.0%})",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5,
+            bbox=dict(boxstyle="round", fc="white", ec="0.8"))
+    ax.legend(handles=[Patch(color=C["ahead"], alpha=0.75, label=f"{LBL_AHEAD} (stored in buffer)"),
+                       Patch(color=C["behind"], alpha=0.75, label=f"{LBL_BEHIND} (buffer covers demand)"),
+                       Patch(color="0.6", alpha=0.3, label="Periods shown in detail")],
+              loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
+    ax.grid(alpha=0.3)
+    fig1.savefig("MeOH_relaxation_year.png", dpi=300, bbox_inches="tight")
+    fig1.savefig("MeOH_relaxation_year.pdf", bbox_inches="tight")
+    plt.show()
+
+
+# ===================== Figure 2: two periods in detail =====================
+with plt.rc_context(STYLE):
+    fig2 = plt.figure(figsize=(8.0, 10.5))
+    gs = fig2.add_gridspec(2, 2, hspace=0.55, wspace=0.1)
+    ax_a = fig2.add_subplot(gs[0, 0]); ax_b = fig2.add_subplot(gs[0, 1], sharey=ax_a)
+    ax_c = fig2.add_subplot(gs[1, 0]); ax_d = fig2.add_subplot(gs[1, 1], sharey=ax_c)
+
+    plot_flows(ax_a, periods["behind"], f"(a) {LBL_BEHIND}:\nflows")
+    plot_flows(ax_b, periods["ahead"],  f"(b) {LBL_AHEAD}:\nflows")
+    plot_dev(ax_c, periods["behind"],   f"(c) {LBL_BEHIND}:\ncumulative deviation")
+    plot_dev(ax_d, periods["ahead"],    f"(d) {LBL_AHEAD}:\ncumulative deviation")
+
+    ax_a.set_ylabel("Methanol flow [MWh/h, 6-h mean]\n(+ supply / − charging)")
+    ax_c.set_ylabel("Supply − demand\n(cumulative) [MWh]")
+    plt.setp(ax_b.get_yticklabels(), visible=False)
+    plt.setp(ax_d.get_yticklabels(), visible=False)
+
+    fig2.legend(handles=[Patch(color=C["synth"], alpha=0.75, label="Methanol synthesis"),
+                         Patch(color=C["paid"], alpha=0.75, label="Paid storage (discharge)"),
+                         Patch(color=C["behind"], alpha=0.75, label="Free buffer (discharge)"),
+                         Patch(fc=C["paid"], alpha=0.45, hatch="///", label="Paid storage (charge)"),
+                         Patch(fc=C["ahead"], alpha=0.45, hatch="///", label="Free buffer (refill)"),
+                         Line2D([], [], color="k", ls="--", lw=1.3, label="Methanol demand")],
+                loc="upper center", bbox_to_anchor=(0.5, ax_a.get_position().y0 - 0.04),
+                ncol=3, frameon=False)
+    fig2.legend(handles=[Patch(color=C["ahead"], alpha=0.75, label=LBL_AHEAD),
+                         Patch(color=C["behind"], alpha=0.75, label=LBL_BEHIND),
+                         Patch(color="tab:blue", alpha=0.07, label=f"Allowed range (±{lim:,.0f} MWh)"),
+                         Patch(color="0.85", alpha=0.6, label="Outside the two-week period"),
+                         Line2D([], [], marker="o", color="k", ls="", ms=6, label="Zero at period start and end")],
+                loc="upper center", bbox_to_anchor=(0.5, ax_c.get_position().y0 - 0.04),
+                ncol=3, frameon=False)
+
+    fig2.align_ylabels([ax_a, ax_c])
+    fig2.savefig("MeOH_relaxation_periods.png", dpi=300, bbox_inches="tight")
+    fig2.savefig("MeOH_relaxation_periods.pdf", bbox_inches="tight")
+    plt.show()
+
+print(f"{LBL_AHEAD}:  max {dev.max():,.0f} MWh ({dev.max()/lim:.0%}), period from {periods['ahead'][0]:%d %b}")
+print(f"{LBL_BEHIND}: max {-dev.min():,.0f} MWh ({-dev.min()/lim:.0%}), period from {periods['behind'][0]:%d %b}")
+
+
+
+
+print(n.links)
+start = pd.Timestamp(year=n.snapshots[0].year, month=11, day=19)
+w = n.snapshots[(n.snapshots >= start) & (n.snapshots < start + pd.Timedelta("14D"))]
+
+meoh = -n.links_t.p1.loc[w, "MeOH_plant"]        # methanol output [MWh/h]
+
+fig, ax = plt.subplots(figsize=(10, 3.5), dpi=150)
+ax.plot(w, meoh, color="tab:blue")
+ax.set_ylabel("Methanolisation output [MWh/h]")
+ax.set_title("Methanolisation, 19 Nov – 3 Dec", loc="left")
+ax.set_ylim(bottom=0)
+ax.grid(alpha=0.3)
+ax.xaxis.set_major_locator(mdates.DayLocator(interval=1))
+ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+fig.autofmt_xdate()
+fig.tight_layout()
+plt.show()
+
+
+print(n.links_t.p1['H2_electrolysis'])
+
+print(n.links.efficiency['MeOH_plant'])
+n.links.efficiency
+
+
+capacity = n.stores.at["MeOH_free_store", "e_nom_opt"]
+
+print("Half capacity:", 0.5 * capacity)
+print("Initial:", store_level.iloc[0])
+print("Final:", store_level.iloc[-1])
+
+
+
+
+
+
+
+
+#Check of capex in all together run
+
+capex_df = pd.concat([
+    n.links.assign(
+        component="Link",
+        capacity=n.links.p_nom_opt,
+        capex=n.links.p_nom_opt * n.links.capital_cost
+    ),
+    n.generators.assign(
+        component="Generator",
+        capacity=n.generators.p_nom_opt,
+        capex=n.generators.p_nom_opt * n.generators.capital_cost
+    )
+])[["component", "capacity", "capital_cost", "capex"]]
 
 

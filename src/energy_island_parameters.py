@@ -1,3 +1,9 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Wed Mar 18 09:36:10 2026
+
+@author: FEGU
+"""
 
 # -*- coding: utf-8 -*-
 """
@@ -14,8 +20,6 @@ import matplotlib.pyplot as plt
 #%% Inputs to the run of the model
 # Variations to the model 
 
-
-
 country = 'DNK'
 USD_to_EUR = 0.91
 
@@ -23,19 +27,13 @@ USD_to_EUR = 0.91
 natural_stores = ['CO2_atmosphere', 'heat_store_waste']
 
 #Select the frequency for the model to urn
-#frequency_run = '5min'
 frequency_run = 'h'
 RESOLUTION = 1    
 
 
 
-
-# Now reading wind resources at the suggested location of the North Sea energy island 
-
 "VESTAS V172 at north sea energy island hub 150 m"
 "The time zone just be location is UTC so therefore both the local and UTC time are the same"
-
-
 
 ''' Load wind from the data folder '''
 
@@ -58,14 +56,8 @@ NS_CF_wind_2019 = wind[2019]
 NS_CF_wind_2021 = wind[2021]
 
 
-
-
-
-
 '''   ---   Load   ---   '''
 methanol_hourly_load = 26.503 #MW*hr/hr Based on a constant load that over a year maches Kassø PtX. See the calculation MathCad document MeOH_demand.
-#Add a constant demand
-#methanol_demand = 26.503 #MW*hr/hr Based on a constant load that over a year maches Kassø PtX. See the calculation MathCad document MeOH_demand
 
 
 #Kassø only runs for 7000 hour a year. 
@@ -80,8 +72,6 @@ MeOH_demand_match_year = (MeOH_kasso*MeOH_lhv)/8760   # hourly demand - MW. This
 methanol_demand = MeOH_demand_match_year
 
 
-
-
 '''   ---   Input the network configuration   ---   '''
 
 n_flags = {'offshorewind': True,
@@ -94,8 +84,6 @@ n_flags = {'offshorewind': True,
            'Battery': True,
            'CO2 storage': True,  
            }
-
-
 
 
 inputs_dict = {'methanol_demand': methanol_demand,
@@ -118,8 +106,6 @@ DOC_change_day = '2015-01-20'
 day = DOC_change_day
 
 show_wind = True            # Show the time dependent plots with CF_wind under the plot. 
-
-
 
 #%%%%  
 
@@ -183,30 +169,8 @@ scenario_mpl_50_r_0_r_0['MeOH_plant'] = {"p_min_pu": 0.5, "ramp_limit_up": 0, "r
 
 
 
-
-
 scenario = 'mpl_50_r_02_r_2' # https://www.rsc.org/suppdata/d3/ee/d3ee02951d/d3ee02951d1.pdf 
 
-#scenario = 'mpl_0_r_02_r_2'
-
-
-
-'''   ---   Case with optimal wind   ---   '''
-#Make short snapshjots with CF wind 100%. ONly short since it doesn't change with time. 
-
-
-#country = 'Perfect' # Select this and perfect wind is given to the model. This could be 
-
-"""
-if country == "Perfect":
-
-    network_snaps = network_snaps
-    SF = 1/CF_wind.mean() # scaling factor for capex to yield similar electricity price as for the real CF
-    SF = 140.29537798904047/89.76376273533539 # Based on outputs from the two runs
-    CF_wind = pd.Series(1, index=network_snaps)
-"""    
-    
-    
 
 #%%%
 
@@ -384,43 +348,23 @@ sensitivity_dict_E_test = {
 sensitivity_dict_cost_together = {
     "DOC_vacuum": {
         "param_type": "sens_cost",  
-        "values": [1, 0.8, 0.6, 0.4, 0.2, 0.1]     #no resaon to run the firs with 1, since this would be the same as the initial run. 
+        #"values": [1, 0.8, 0.6, 0.4, 0.2, 0.1]     #no resaon to run the firs with 1, since this would be the same as the initial run. 
+        "values": [1, 0.4, 0.2, 0.1] 
     },
     "H2_electrolysis": {
         "param_type": "sens_cost", 
-        "values": [1, 0.8, 0.6, 0.4, 0.2, 0.1]     #no resaon to run the firs with 1, since this would be the same as the initial run. 
+        #"values": [1, 0.8, 0.6, 0.4, 0.2, 0.1]     #no resaon to run the firs with 1, since this would be the same as the initial run.
+        "values": [1, 0.4, 0.2, 0.1]
     },
     "offshorewind": {
         "param_type": "sens_cost",  
-        "values": [1, 0.8, 0.6, 0.4, 0.2, 0.1]
+        #"values": [1, 0.8, 0.6, 0.4, 0.2, 0.1]
+        "values": [1, 0.4, 0.2, 0.1]
     },
     
 
 }
 
-
-
-# Optimal capacities of the technical stores from a optimization with no limit to them.
-# Used to make sensitivity analyses for the size of the stores. 
-# Must be updated or be made so the capcities are loaded from a run directly
-"""
-store_limits = {
-    'Acid_Base_store': 550,
-    'CO2_stored': 918,
-    'H2_tank':988,
-    'MeOH_store':1427,
-    'battery': 40}
-"""
-
-"""
-store_limits = {
-'Acid_Base_store':	12.691613059298234,
-'CO2_stored': 1580.0796421109826,
-'H2_tank'	:1072.0960013187778,
-'MeOH_store'	:2006.8582257890714,
-'battery'	:43.44515844210527,
-}
-"""
 
 store_limits = {
 'Acid_Base_store':	1,
@@ -454,9 +398,9 @@ color_dict = {
     "MeOH_plant":          "#aec7e8",  # light blue
     "battery":             "#c49c94",  # beige brown
     "battery_charger":     "#f7b6d2",  # light pink
-    "battery_discharger":  "#dbdb8d",  # khaki
+    "battery_discharger":  "#000000",  # khaki
     "CO2":                 "#9edae5",  # light cyan
-    "curtailment":         "#000000",  # black
+    "curtailment":         "#9467bd",  # purple
     "CO2_liquefaction":    "#00cc96",  # teal
     "CO2_vaporization":    "#ff6361",  # coral red
     "heater":              "#ffa600",  # bright amber
@@ -607,4 +551,3 @@ inputs_dict_DNK_together = {'methanol_demand': methanol_demand,
                'CF_wind': NS_CF_wind_2019['CF'],
                'sensitivity_dict' : sensitivity_dict_cost_together,
                }
-

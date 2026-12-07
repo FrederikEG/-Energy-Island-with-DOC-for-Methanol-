@@ -1,24 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Tue Mar 17 12:24:08 2026
-
-@author: FEGU
-"""
-
-# -*- coding: utf-8 -*-
-"""
-Created on Tue May 20 15:37:52 2025
-
-@author: FEGU
-"""
-#Parameter script
-
-# -*- coding: utf-8 -*-
-"""
-Created on Mon May 19 13:47:05 2025
-
-@author: FEGU
-"""
 
 # -*- coding: utf-8 -*-
 """
@@ -148,14 +127,15 @@ def tech_DOC(USD_to_EUR=0.91):
     # --- Energy Consumptions from Digdaya (MWh/t_CO2) and calculations ---
     
     energy_input_DOC = {
-       'E_EC_acid'    : 0.0222,   #[MWh/m^3 acid] #Thermodynamic limit for acid production 
+       'E_EC_acid'    : 0.0222,   #[MWh/m^3 acid] #Thermodynamic limit for acid production - unchanged with new ratio, but acid consumption is changed 
        'E_pre_degas'  : 0.014,    #MWh/t_CO2
        'E_intake'     : 2.37,     #MWh/t_CO2
        'E_vacuum'     : 0.059,    #MWh/t_CO2
        'E_PT'         : 1.661,    #MWh/t_CO2
        'E_cooling'    : 0.002,    #MWh/t_CO2
        'E_pump_MPED'  : 3.6e-5,   #Mwh/m^3 acid
-       'E_pump_degas' : 0.26      #MWh/t_CO2
+       #'E_pump_degas' : 0.26      #MWh/t_CO2
+       'E_pump_degas' : 0.28      #MWh/t_CO2  New value for larger flow per CO2
        } 
     
    #Calculated cost
@@ -171,10 +151,14 @@ def tech_DOC(USD_to_EUR=0.91):
 
 
     cost_input_DOC = {
-        'cost_pump_ED'      : 2.968e3,                          #EUR/m3(acid)/h  2020 adjusted include motor
-        'cost_pump_plant'   : 3.033e6,                          #EUR/t_CO2/h 2020 adjusted include motor
-        'cost_intake'       : 36.352e6,                         #EUR/t_CO2/h 2020 adjusted. Capital cost estimation - no cost factor applied 
-        'cost_ED'           : 9.732e4,                          #EUR/m^3(acid)/h
+        #'cost_pump_ED'      : 2.968e3,                          #EUR/m3(acid)/h  2020 adjusted include motor
+        'cost_pump_ED'      : 3.043e3,                          #EUR/m3(acid)/h  2020 adjusted include motor - new value for review
+        #'cost_pump_plant'   : 3.033e6,                          #EUR/t_CO2/h 2020 adjusted include motor
+        'cost_pump_plant'   : 3.261e6,                               #New value for review
+        #'cost_intake'       : 36.352e6,                         #EUR/t_CO2/h 2020 adjusted. Capital cost estimation - no cost factor applied 
+        'cost_intake'       : 38.586e6,                         # New value for review
+        #'cost_ED'           : 9.732e4,                          #EUR/m^3(acid)/h
+        'cost_ED'           : 1.001e5,                          #EUR/m^3(acid)/h - new value for review
         'cost_membrane'     : (6051701 * USD_to_EUR) / 0.88,    #EUR/t_CO2/h 
         'cost_WC'           : (143917 * USD_to_EUR) / 0.88,     #EUR/t_CO2/h 
         'cost_VP'           : (2430409 * USD_to_EUR) / 0.88,    #EUR/t_CO2/h  
@@ -228,7 +212,7 @@ def tech_DOC(USD_to_EUR=0.91):
     
     df = df.set_index('technology')
    
-    return df
+    return df , energy_input_DOC, cost_input_DOC
 
 
 
@@ -277,7 +261,8 @@ def add_DOC(n, n_flags, costs,  DOC_tech, stores_e_nom_max, tech_df,sens_E_CO2_l
         
         '''   ---   New DOC_vacuum   ---   '''
         E_DOC_vacuum = costs.at["DOC_vacuum", "electricity-input"]*sens_E_DOC_vacuum
-        Acid_Base_consumption = 26 # m^3 acid / tonne CO2. See mathcad calculations. Based on extraction at pH 4.6 
+        #Acid_Base_consumption = 26 # m^3 acid / tonne CO2. See mathcad calculations. Based on extraction at pH 4.6 
+        Acid_Base_consumption = 25.388 # m^3 acid / tonne CO2. See mathcad calculations. Based on pyCO2sys calculations
         
         cap_cost_DOC_vacuum = costs.at['DOC_vacuum', "capital_cost"]*sens_cost_DOC_vacuum
         # Add the vacuum stripping and compression of CO2 
@@ -548,10 +533,13 @@ def add_electrolysis(n, n_flags, costs, tech_df, stores_e_nom_max, sens_E_H2_ele
         
 
         # https://pmc.ncbi.nlm.nih.gov/articles/PMC10957409/#bib0039
+        #Ocean water	Treatment electricity demand	3.7	kWh/m3 water
+        #All water	Water demand	21	L water/kgH2
+        
         electricity_H2 = (1/costs.at["electrolysis", "efficiency"])+0.002
         efficiency_H2 = 1/electricity_H2
 
-        marginal_cost_water = 0.774 # EUR/MWh_H2
+        #marginal_cost_water = 0.774 # EUR/MWh_H2  - This was integrated in a wrong way. Just remove.
 
          #Electrolysis with heat
         n.add("Link",
@@ -565,9 +553,9 @@ def add_electrolysis(n, n_flags, costs, tech_df, stores_e_nom_max, sens_E_H2_ele
               #ramp_limit_start_up = 0.66,   # 20 min. https://ris.utwente.nl/ws/files/249961465/1_s2.0_S036031992034725X_main.pdf
               #ramp_limit_shut_down = 0.66,
               efficiency = min(1, efficiency_H2 / sens_E_H2_electrolysis), #efficiency can't go above 1
-              efficiency2 = costs.at["electrolysis","efficiency-heat"]*sens_E_H2_electrolysis,
+              efficiency2 = costs.at["electrolysis","efficiency-heat"],#*sens_E_H2_electrolysis,
               capital_cost = costs.at["electrolysis", "capital_cost"]*sens_cost_H2_electrolysis, # No marginal cost in PyPSA data,
-              marginal_cost = marginal_cost_water
+              marginal_cost = 0
           )
 
 
@@ -695,7 +683,44 @@ def add_methanol_synthesis(n, n_flags, costs,tech_df, stores_e_nom_max, sens_E_m
             
             
             #Free store to allow demand to be met over two weeks
-            e_nom_MeOH_free = p.methanol_demand *2*168
+            #e_nom_MeOH_free = p.methanol_demand *2*168
+            
+            
+            # e_min_pu: 1 every 336 h (two weeks), 0 otherwise
+            e_min_pu_MeOH = pd.Series(0.0, index=n.snapshots)
+            e_min_pu_MeOH.iloc[::336] = 0.5     
+            
+            e_max_pu_MeOH = pd.Series(1.0, index=n.snapshots)
+            e_max_pu_MeOH.iloc[::336] = 0.5
+            
+            D = p.methanol_demand                         # MWh/h
+            E = D * 2 * 168
+            
+            n.add("Bus", "MeOH_free_bus", carrier="MeOH")
+            
+            n.add("Store", "MeOH_free_store",
+                  bus="MeOH_free_bus",
+                  carrier="MeOH_free_store",
+                  e_nom=E,
+                  e_nom_extendable=False,
+                  e_min_pu=e_min_pu_MeOH,                # your two-week series
+                  e_max_pu = e_max_pu_MeOH,
+                  e_cyclic=True,
+                  marginal_cost=0, capital_cost=0)
+            
+            n.add("Link", "MeOH_free_discharge",
+                  bus0="MeOH_free_bus", bus1="MeOH",
+                  p_nom=D,                               # buffer can at most cover the demand
+                  #p_nom=E,
+                  efficiency=1, marginal_cost=0.01)
+            
+            n.add("Link", "MeOH_free_charge",
+                  bus0="MeOH", bus1="MeOH_free_bus",
+                  p_nom=E/24,                               # The store can be charged in a day
+                  efficiency=1, marginal_cost=0.01)
+            
+            
+            """
             n.add('Store',
                   'MeOH_free_store',
                   bus="MeOH",
@@ -707,6 +732,7 @@ def add_methanol_synthesis(n, n_flags, costs,tech_df, stores_e_nom_max, sens_E_m
                   marginal_cost=0,
                   capital_cost= 0)
             
+            """
             
             
             # Add a free link that convert heat to waste heat that can be added to the waste heat store
@@ -971,26 +997,6 @@ def post_proc(n):
     # Sensitivity factors (default to 1.0 if not in dict)
     
     
-    """
-    sens_E_DOC_EC=dynamic_params.get("sens_E_DOC_EC", 1.0)
-    sens_E_H2_electrolysis=dynamic_params.get("sens_E_H2_electrolysis", 1.0)
-    
- 
-    sens_cost_H2_electrolysis=dynamic_params.get("sens_cost_H2_electrolysis", 1.0)
-    sens_cost_H2_Tank=dynamic_params.get("sens_cost_H2_Tank", 1.0)
-    
-    sens_cost_DOC_EC=dynamic_params.get("sens_cost_DOC_EC", 1.0)
-    sens_E_DOC_vacuum=dynamic_params.get("sens_E_DOC_vacuum", 1.0)
-    sens_cost_DOC_vacuum=dynamic_params.get("sens_cost_DOC_vacuum", 1.0)
-    sens_cost_CO2_stored=dynamic_params.get("sens_cost_CO2_stored", 1.0)
-    sens_cost_Capture_pot=dynamic_params.get("sens_cost_Capture_pot", 1.0)
-    
-    
-    sens_E_methanolisation=dynamic_params.get("sens_E_methanolisation", 1.0)
-    sens_cost_methanolisation=dynamic_params.get("sens_cost_methanolisation", 1.0)
-    sens_cost_Methanol=dynamic_params.get("sens_cost_Methanol", 1.0)
-    """
-    
     #optimal installed capacity of links
     
     p_nom_MeOH_MeOH = n.links.p_nom_opt['MeOH_plant']*n.links.efficiency['MeOH_plant'] # MW MeOH - this must then relate to the output
@@ -1033,44 +1039,9 @@ def post_proc(n):
     p_CO2_liquefaction_MW_e = n.links_t.p0['CO2_liquefaction']*(-n.links.efficiency2['CO2_liquefaction'])
  
     
- 
-
-
-
-    """
-    #Capital cost calculated for every technical link and store
-    total_cap_cost = pd.DataFrame({
-        'Methanol plant': [n.links.p_nom_opt['Methanol plant'] * n.links.capital_cost['Methanol plant']],
-        'H2 Compressor': [n.links.p_nom_opt['H2 Compressor'] * n.links.capital_cost['H2 Compressor']],
-        'H2 Electrolysis': [n.links.p_nom_opt['H2 Electrolysis'] * n.links.capital_cost['H2 Electrolysis']],
-        'DOC_EC': [n.links.p_nom_opt['DOC_EC'] *n.links.capital_cost['DOC_EC']],    
-        'DOC_vacuum': [n.links.p_nom_opt['DOC_vacuum'] *n.links.capital_cost['DOC_vacuum']],
-        'offshorewind': [n.generators.p_nom_opt['offshorewind']*n.generators.capital_cost['offshorewind']],
-        'CO2 stored': [n.stores.e_nom_opt['CO2 stored']*n.stores.capital_cost['CO2 stored']],
-        'Capture_pot': [n.stores.e_nom_opt['Capture_pot store']*n.stores.capital_cost['Capture_pot store']],
-        'H2 Tank': [n.stores.e_nom_opt['H2 Tank']*n.stores.capital_cost['H2 Tank']],
-        'Methanol stored': [n.stores.e_nom_opt['Methanol store']*n.stores.capital_cost['Methanol store']],
-        },index=['Capital Cost'])
-    """
-    
     cap_cost = n.statistics.capex()
     opex_cost = n.statistics.opex()
   
-    
-    """
-    total_marg_cost = pd.DataFrame({
-        'Methanol plant': [n.links_t.p0['Methanol plant'].sum() * n.links.marginal_cost['Methanol plant']],
-        'H2 Compressor': [n.links_t.p0['H2 Compressor'].sum() * n.links.marginal_cost['H2 Compressor']],
-        'H2 Electrolysis': [n.links_t.p0['H2 Electrolysis'].sum() * n.links.marginal_cost['H2 Electrolysis']],
-        'DOC_EC': [n.links_t.p0['DOC_EC'].sum() *n.links.marginal_cost['DOC_EC']],    
-        'DOC_vacuum': [n.links_t.p0['DOC_vacuum'].sum() *n.links.marginal_cost['DOC_vacuum']],
-        'offshorewind': [n.generators_t.p['offshorewind'].sum()*n.generators.marginal_cost['offshorewind']],
-        'CO2 stored': [n.stores_t.e['CO2 stored'].sum()*n.stores.marginal_cost['CO2 stored']],
-        'Capture_pot store': [n.stores_t.e['Capture_pot store'].sum()*n.stores.marginal_cost['Capture_pot store']],
-        'H2 Tank': [n.stores_t.e['H2 Tank'].sum()*n.stores.marginal_cost['H2 Tank']],
-        'Methanol stored': [n.stores_t.e['Methanol store'].sum()*n.stores.marginal_cost['Methanol store']],
-        },index=['Marginal Cost'])
-"""
     
     
     
@@ -1182,8 +1153,8 @@ def load_MeOH_price ():
     from io import BytesIO
     
     # URL and headers
-    #url = "https://www.methanol.org/wp-content/uploads/2025/01/MMSA-Monthly-Historic-Prices-for-Methanol-Institute-1.xlsx"
-    url = "https://methanolorg.wpenginepowered.com/wp-content/uploads/2025/01/MMSA-Monthly-Historic-Prices-for-Methanol-Institute-1.xlsx"
+    url = "https://www.methanol.org/wp-content/uploads/2025/01/MMSA-Monthly-Historic-Prices-for-Methanol-Institute-1.xlsx"
+    #url = "https://methanolorg.wpenginepowered.com/wp-content/uploads/2025/01/MMSA-Monthly-Historic-Prices-for-Methanol-Institute-1.xlsx"
     headers = {
         "User-Agent": "Mozilla/5.0"
     }
@@ -1216,134 +1187,3 @@ def load_MeOH_price ():
 
 def pretty_name(name, legend_map):
     return legend_map.get(name, name.replace("_", " "))
-
-
-
-
-#%%% Discontinued code
-
-
-"""
-def tech_DOC_old(USD_to_EUR=0.91):
-   
-    ""
-    Calculate the cost and energy consumption of DOC (Direct Ocean Capture)
-    and return results as a Pandas DataFrame.
-    
-    #DOC   https://github.com/PyPSA/pypsa-eur/blob/master/scripts/prepare_sector_network.py
-
-    # Energy consumptions of DOC from A Direct Coupled Electrochemical System for  Capture and Conversion of CO2 from Oceanwater supplamentary information
-
-
-    Parameters:
-    - USD_to_EUR (float): Currency conversion rate from USD to EUR.
-    - cost_factor_step1 (float): Scaling factor for step 1 costs.
-    - cost_factor_step2 (float): Scaling factor for step 2 costs.
-
-    Returns:
-    - pd.DataFrame: DataFrame with cost and energy data for each step.
-    ""
-   
-    # --- Energy Consumptions from Digdaya (MWh/t_CO2) ---
-    #E_EC = 1.22
-    
-    E_EC_acid = 0.0222 # [MWh/m^3 acid] #Thermodynamic limit for acid production
-    
-    E_pre_degas = 0.014 #MWh/t_CO2
-    E_intake = 2.37 #MWh/t_CO2
-    E_vacuum = 0.059 #MWh/t_CO2
-    E_PT = 1.661 #MWh/t_CO2
-    E_cooling = 0.002 # MWh/t_CO2
-    
-    
-    
-    
-    # E_pump = 0.495 old value from paper
-    
-    
-    '''   ---   New pumping energy consumption   ---   '''
-    #The pumping energy should be splitted between the bipolar membran (step1) and step 2
-    E_pump_MPED = 3.6e-5 #Mwh/m^3 acid
-    E_pump_degas = 0.26 # MWh/t_CO2
-    
-    
-   #Calculated cost
-   #installed cost are based on a cost factor. 
-   # Contingency and owners cost are not included 
-   
-  
-   
-    cost_pump_ED = 2.02e3 * USD_to_EUR  # EUR/m3(acid)/h  2020 adjusted
-    
-    
-    cost_pump_plant = 3.441e6 * USD_to_EUR # EUR/t_CO2/h 2020 adjusted
-    
-    
-    
-    cost_intake = 39.948e6 * USD_to_EUR #  EUR/t_CO2/h 2020 adjusted. Capital cost estimation - no cost factor applied 
-    
-    
-    #cost_ED_5 = 5.347e5 * USD_to_EUR #EUR/m^3(acid)/h # Based on cost from 2020. Assumes lifetime of 5 years for the stacks. This cost is installation 5 times for a lifetime of 25 year. 
-    cost_ED = 1.069e5 * USD_to_EUR #EUR/m^3(acid)/h
-    
-    # Operation and maintenance is assumed to be 3.12% of capex per year
-    
-
-
-    # The two steps
-    E_DOC_step1 = E_EC_acid + E_pump_MPED # MWh/m^3 acid
-    E_DOC_step2 = E_intake + E_pre_degas + E_PT + E_vacuum + E_cooling + E_pump_degas #MWh/t_CO2
-
-    # --- Capital Costs (converted to EUR/(t_CO2/h)) ---
-    cost_membrane = (6051701 * USD_to_EUR) / 0.88
-    
-    
-    #cost_ED = (2457925 * USD_to_EUR) / 0.88
-    cost_WC = (143917 * USD_to_EUR) / 0.88
-    
-    
-    cost_VP = (2430409 * USD_to_EUR) / 0.88         
-    
-    
-    cost_VPC = (573175 * USD_to_EUR) / 0.88
-    
-    
-    #step 1
-    capital_cost_DOC_ED = (annuity_func(0.07,5)+0.0312)*cost_ED
-    capital_cost_pump_ED = (annuity_func(0.07,25)+0.0312)*cost_pump_ED
-    capital_cost_DOC_step_1 = capital_cost_DOC_ED+capital_cost_pump_ED
-    cost_DOC_EC_no_annuity = cost_ED+cost_pump_ED
-    
-    
-    #step 2
-    cost_DOC_step2_no_VP_membrane = (cost_intake + cost_VPC + cost_WC + cost_pump_plant)
-    capital_cost_step2_no_VP_membrane = (annuity_func(0.07,25)+0.0312)*cost_DOC_step2_no_VP_membrane
-    capital_cost_VP = (annuity_func(0.07,10)+0.0312)*cost_VP
-    capital_cost_membrane = (annuity_func(0.07,5)+0.0312)*cost_membrane
-    capital_cost_DOC_step_2 = capital_cost_step2_no_VP_membrane+capital_cost_VP+capital_cost_membrane
-    cost_DOC_vacuum_no_annuity = cost_intake + cost_VPC + cost_WC + cost_pump_plant + cost_VP + cost_membrane
-
-
-    # --- Create DataFrame ---
-    
-    
-    df = pd.DataFrame({
-        "technology": ["DOC_EC_acid", "DOC_vacuum"],
-        "investment": [0, 0], 
-        "electricity-input": [E_DOC_step1, E_DOC_step2],
-        "FOM": [0, 0],
-        "VOM": [0,0],
-        "efficiency": [0,0],
-        "fuel": [0,0],
-        "lifetime": [0,0],
-        "CO2 intensity": [0,0],
-        "discount rate": [0,0],
-        "capital_cost": [capital_cost_DOC_step_1,capital_cost_DOC_step_2]
-        
-    })
-    
-    df = df.set_index('technology')
-   
-    return df
-
-"""
