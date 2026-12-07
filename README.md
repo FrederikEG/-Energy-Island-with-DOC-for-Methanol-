@@ -406,11 +406,12 @@ Energy-Island-with-DOC-for-Methanol/
 │   ├── download_wind_data.py
 │   ├── energy_island_functions.py
 │   ├── energy_island_load_networks.py
+│   ├── energy_island_main_loop_version.py
+│   ├── energy_island_main_sens_all_together.py
 │   ├── energy_island_parameters.py
 │   ├── energy_island_save_results_for_overleaf.py
 │   └── load_custom_cost.py
 │
-├── main.py
 ├── pyproject.toml
 ├── requirements.txt
 ├── README.md
@@ -420,9 +421,6 @@ Energy-Island-with-DOC-for-Methanol/
 ├── data/       # Generated/downloaded input data
 └── outputs/    # Generated model results and figures
 ```
-
-> The exact paths above should be adjusted if the Copernicus and carbonate-system scripts are stored in a subdirectory in the final repository.
-
 ---
 
 ## ♻️ Reproducibility Workflow
