@@ -401,6 +401,8 @@ The results indicate that future DOC research should investigate:
 Energy-Island-with-DOC-for-Methanol/
 │
 ├── src/
+│   ├── analyse_carbonate_system.py
+│   ├── download_copernicus_data.py
 │   ├── download_wind_data.py
 │   ├── energy_island_functions.py
 │   ├── energy_island_load_networks.py
@@ -409,10 +411,6 @@ Energy-Island-with-DOC-for-Methanol/
 │   └── load_custom_cost.py
 │
 ├── main.py
-│
-├── DIC_copernicus_script_updated.py
-├── bjerrum_plot_python_process_plot_cleaned_version.py
-│
 ├── pyproject.toml
 ├── requirements.txt
 ├── README.md
